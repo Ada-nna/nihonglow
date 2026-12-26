@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useCart } from "@/context/CartContext";
 import { ArrowRight } from "lucide-react";
 import { Category, Product } from "@/types/product";
 import { CATEGORIES, FEATURED_PRODUCTS } from "@/data/products";
@@ -14,6 +15,7 @@ interface FeaturedProductsProps {
 }
 
 const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
+  const { addItem, openCart } = useCart();
   const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [addedId, setAddedId] = useState<string | null>(null);
 
@@ -23,8 +25,10 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
       : FEATURED_PRODUCTS.filter((p) => p.category === activeCategory);
 
   const handleAdd = (product: Product) => {
+    addItem(product);
     onAddToCart?.(product);
     setAddedId(product.id);
+    // openCart(); // Remove if you prefer staying on the grid and opening via Navbar bag
     setTimeout(() => {
       setAddedId((prev) => (prev === product.id ? null : prev));
     }, 1500);

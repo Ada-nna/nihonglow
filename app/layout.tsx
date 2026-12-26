@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
+import { CartProvider } from "@/context/CartContext";
+import { CartDrawer } from "./components/cart/CartDrawer";
 import Footer from "./components/footer/Footer";
 import SiteHeader from "./components/navigation/SiteHeader";
 
@@ -35,9 +37,12 @@ export default function RootLayout({
         suppressHydrationWarning
         className="flex min-h-full flex-col bg-[#FAF9F6] font-sans text-[#1C1C1C]"
       >
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CartProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );
