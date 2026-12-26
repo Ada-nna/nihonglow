@@ -1,0 +1,258 @@
+"use client";
+
+import React, { useState } from "react";
+import { ArrowRight, Landmark, CreditCard } from "lucide-react";
+
+const NIGERIAN_STATES = [
+  "Lagos",
+  "Abuja (FCT)",
+  "Rivers",
+  "Oyo",
+  "Ogun",
+  "Enugu",
+  "Kano",
+  "Kaduna",
+  "Delta",
+  "Anambra",
+  "Other",
+];
+
+export interface CheckoutFormData {
+  fullName: string;
+  email: string;
+  phone: string;
+  state: string;
+  city: string;
+  address: string;
+  notes: string;
+  paymentMethod: "transfer" | "paystack";
+}
+
+interface CheckoutFormProps {
+  onSubmitOrder: (data: CheckoutFormData) => void;
+}
+
+export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
+  const [form, setForm] = useState<CheckoutFormData>({
+    fullName: "",
+    email: "",
+    phone: "",
+    state: "Lagos",
+    city: "",
+    address: "",
+    notes: "",
+    paymentMethod: "transfer",
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmitOrder(form);
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-8 rounded-3xl border border-[#E8E5DF] bg-[#FFFFFF] p-6 sm:p-8"
+    >
+      {/* Contact */}
+      <div>
+        <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
+          Contact Details
+        </h2>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="co-name"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              Full Name *
+            </label>
+            <input
+              id="co-name"
+              type="text"
+              required
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+              placeholder="Amaka Obi"
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="co-email"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              Email Address *
+            </label>
+            <input
+              id="co-email"
+              type="email"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="amaka@example.com"
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="co-phone"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              WhatsApp / Phone *
+            </label>
+            <input
+              id="co-phone"
+              type="tel"
+              required
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="+234 800 000 0000"
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Delivery */}
+      <div className="border-t border-[#E8E5DF] pt-6">
+        <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
+          Delivery in Nigeria
+        </h2>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="co-state"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              State *
+            </label>
+            <select
+              id="co-state"
+              value={form.state}
+              onChange={(e) => setForm({ ...form, state: e.target.value })}
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] focus:border-[#1C1C1C] focus:outline-none"
+            >
+              {NIGERIAN_STATES.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="co-city"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              Area / City *
+            </label>
+            <input
+              id="co-city"
+              type="text"
+              required
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              placeholder="e.g., Lekki Phase 1"
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="co-address"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              Street Address *
+            </label>
+            <input
+              id="co-address"
+              type="text"
+              required
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              placeholder="House number, street name, landmark"
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="co-notes"
+              className="block font-sans text-xs font-medium text-[#1C1C1C]"
+            >
+              Delivery Notes (optional)
+            </label>
+            <textarea
+              id="co-notes"
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Gate code, preferred pickup/delivery window, etc."
+              className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Payment Method */}
+      <div className="border-t border-[#E8E5DF] pt-6">
+        <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
+          Payment Method
+        </h2>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setForm({ ...form, paymentMethod: "transfer" })}
+            className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
+              form.paymentMethod === "transfer"
+                ? "border-[#1C1C1C] bg-[#EFECE6]"
+                : "border-[#E8E5DF] bg-[#FAF9F6] hover:border-[#C8C3B8]"
+            }`}
+          >
+            <Landmark className="h-5 w-5 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
+            <div>
+              <p className="font-sans text-sm font-medium text-[#1C1C1C]">
+                Bank Transfer
+              </p>
+              <p className="font-sans text-[11px] text-[#6B6A66]">
+                NGN transfer before Jan 10
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setForm({ ...form, paymentMethod: "paystack" })}
+            className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
+              form.paymentMethod === "paystack"
+                ? "border-[#1C1C1C] bg-[#EFECE6]"
+                : "border-[#E8E5DF] bg-[#FAF9F6] hover:border-[#C8C3B8]"
+            }`}
+          >
+            <CreditCard className="h-5 w-5 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
+            <div>
+              <p className="font-sans text-sm font-medium text-[#1C1C1C]">
+                Card / Paystack
+              </p>
+              <p className="font-sans text-[11px] text-[#6B6A66]">
+                Instant confirmation (soon)
+              </p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90"
+      >
+        Place Batch #01 Pre-Order
+        <ArrowRight className="h-4 w-4" />
+      </button>
+    </form>
+  );
+};
