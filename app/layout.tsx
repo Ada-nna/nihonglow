@@ -31,7 +31,10 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#FAF9F6] font-sans text-[#1C1C1C]">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col bg-[#FAF9F6] font-sans text-[#1C1C1C]"
+      >
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <Footer />

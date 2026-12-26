@@ -8,8 +8,7 @@ const Hero = () => {
     <section className="w-full overflow-hidden border-b border-[#E8E5DF] bg-[#FAF9F6]">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
         <div className="z-10 flex flex-col items-start lg:col-span-6">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E8E5DF] bg-[#FFFFFF] px-3.5 py-1.5 font-sans text-xs font-medium text-[#4A4A48]">
-            <span className="h-2 w-2 rounded-full bg-[#3D6B4F]" />
+          <div className="mb-6 items-center gap-2 rounded-full border border-[#E8E5DF] bg-[#FFFFFF] px-3.5 py-1.5 font-sans text-xs font-medium text-[#4A4A48]">
             <span>SOURCED IN JAPAN</span>
           </div>
 
@@ -84,7 +83,7 @@ const Hero = () => {
               />
             </div>
 
-            <div className="absolute bottom-3 left-3 right-3 z-20 rounded-xl border border-[#E8E5DF] bg-[#FAF9F6]/90 p-2.5 backdrop-blur-sm sm:bottom-4 sm:left-4 sm:right-auto sm:w-64 sm:p-3">
+            <div className="animate-apothecary-float absolute bottom-3 left-3 right-3 z-20 rounded-xl border border-[#E8E5DF] bg-[#FAF9F6]/90 p-2.5 backdrop-blur-sm sm:bottom-4 sm:left-4 sm:right-auto sm:w-64 sm:p-3">
               <p className="font-sans text-[10px] font-medium uppercase tracking-wider text-[#6B6A66]">
                 Featured in Batch #01
               </p>
