@@ -94,6 +94,8 @@ export const FEATURED_PRODUCTS: Product[] = [
   },
 ];
 
+export const PRODUCTS = FEATURED_PRODUCTS;
+
 export const formatNgn = (amount: number) =>
   new Intl.NumberFormat("en-NG", {
     style: "currency",

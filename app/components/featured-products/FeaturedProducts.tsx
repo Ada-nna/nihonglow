@@ -28,7 +28,6 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
     addItem(product);
     onAddToCart?.(product);
     setAddedId(product.id);
-    // openCart(); // Remove if you prefer staying on the grid and opening via Navbar bag
     setTimeout(() => {
       setAddedId((prev) => (prev === product.id ? null : prev));
     }, 1500);
@@ -65,14 +64,12 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
           </Link>
         </div>
 
-        {/* Category Filter Pills */}
         <CategoryFilter
           categories={CATEGORIES}
           activeCategory={activeCategory}
           onSelect={setActiveCategory}
         />
 
-        {/* Product Grid */}
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {visibleProducts.map((product) => (
             <ProductCard
@@ -84,7 +81,6 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
           ))}
         </div>
 
-        {/* Custom Sourcing Callout */}
         <CustomSourcingBanner />
       </div>
     </section>
