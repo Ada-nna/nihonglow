@@ -220,3 +220,53 @@ h4 {
     animation: none;
   }
 }
+
+@keyframes nihonglowDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14%, 10%, 0) scale(1.12);
+  }
+}
+
+@keyframes nihonglowDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-16%, -8%, 0) scale(0.95);
+  }
+}
+
+@keyframes nihonglowDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10%, -14%, 0) scale(1.14);
+  }
+}
+
+.nihonglow-blob-a {
+  animation: nihonglowDriftA 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nihonglow-blob-b {
+  animation: nihonglowDriftB 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.nihonglow-blob-c {
+  animation: nihonglowDriftC 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nihonglow-blob-a,
+  .nihonglow-blob-b,
+  .nihonglow-blob-c {
+    animation: none;
+  }
+}

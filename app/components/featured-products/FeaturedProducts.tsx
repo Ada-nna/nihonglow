@@ -3,26 +3,36 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useCatalog } from "../CatalogProvider";
+import { ApothecaryLoader } from "../loading/ApothecaryLoader";
 import { ArrowRight } from "lucide-react";
 import { Category, Product } from "@/types/product";
-import { CATEGORIES, FEATURED_PRODUCTS } from "@/data/products";
 import { CategoryFilter } from "./CategoryFilter";
 import { ProductCard } from "./ProductCard";
 import { CustomSourcingBanner } from "./CustomSourcingBanner";
+
+const CATEGORIES: Category[] = [
+  "All",
+  "Sunscreens",
+  "Brightening",
+  "Toners",
+  "Cleansers",
+];
 
 interface FeaturedProductsProps {
   onAddToCart?: (product: Product) => void;
 }
 
 const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
+  const { products, isLoading } = useCatalog();
   const [activeCategory, setActiveCategory] = useState<Category>("All");
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const visibleProducts =
     activeCategory === "All"
-      ? FEATURED_PRODUCTS
-      : FEATURED_PRODUCTS.filter((p) => p.category === activeCategory);
+      ? products
+      : products.filter((p) => p.category === activeCategory);
 
   const handleAdd = (product: Product) => {
     addItem(product);
@@ -70,16 +80,20 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
           onSelect={setActiveCategory}
         />
 
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isAdded={addedId === product.id}
-              onAdd={handleAdd}
-            />
-          ))}
-        </div>
+        {isLoading && products.length === 0 ? (
+          <ApothecaryLoader label="Loading Batch #01..." />
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {visibleProducts.map((product: any) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isAdded={addedId === product.id}
+                onAdd={handleAdd}
+              />
+            ))}
+          </div>
+        )}
 
         <CustomSourcingBanner />
       </div>

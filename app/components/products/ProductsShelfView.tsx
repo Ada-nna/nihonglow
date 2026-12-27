@@ -2,12 +2,21 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CATEGORIES, FEATURED_PRODUCTS as PRODUCTS } from "@/data/products";
+import { useCatalog } from "../CatalogProvider";
+import { ApothecaryLoader } from "../loading/ApothecaryLoader";
 import { Category, Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
 import { ShelfHeader } from "./ShelfHeader";
 import { ShelfRow } from "./ShelfRow";
 import { ShelfEmptyState } from "./ShelfEmptyState";
+
+const CATEGORIES: Category[] = [
+  "All",
+  "Sunscreens",
+  "Brightening",
+  "Toners",
+  "Cleansers",
+];
 
 const CATEGORY_QUERY_MAP: Record<string, Category> = {
   all: "All",
@@ -29,6 +38,7 @@ function chunkIntoRows<T>(items: readonly T[], size: number): T[][] {
 export const ProductsShelfView = () => {
   const searchParams = useSearchParams();
   const { addItem } = useCart();
+  const { products, isLoading } = useCatalog();
 
   const urlCategory = useMemo<Category>(() => {
     const raw = (searchParams.get("category") ?? "all").toLowerCase();
@@ -45,7 +55,7 @@ export const ProductsShelfView = () => {
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory =
         activeCategory === "All" || product.category === activeCategory;
       const matchesQuery =
@@ -55,7 +65,7 @@ export const ProductsShelfView = () => {
         product.category.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, query]);
+  }, [products, activeCategory, query]);
 
   const shelfRows = useMemo<Product[][]>(
     () => chunkIntoRows<Product>(filteredProducts, 4),
@@ -85,10 +95,12 @@ export const ProductsShelfView = () => {
           query={query}
           onQueryChange={setQuery}
           shownCount={filteredProducts.length}
-          totalCount={PRODUCTS.length}
+          totalCount={products.length}
         />
 
-        {shelfRows.length === 0 ? (
+        {isLoading && products.length === 0 ? (
+          <ApothecaryLoader label="Loading Batch #01..." />
+        ) : shelfRows.length === 0 ? (
           <ShelfEmptyState onReset={handleReset} />
         ) : (
           <div className="space-y-14 sm:space-y-16">

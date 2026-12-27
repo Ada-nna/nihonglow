@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
+import type { Product } from "@/types/product";
 
-export interface Product {
+interface ProductRow {
   id: string;
   slug: string;
   name: string;
@@ -13,6 +14,21 @@ export interface Product {
   image_url: string | null;
   description: string | null;
   is_active: boolean;
+  subtitle?: string | null;
+  size?: string | null;
+}
+
+function mapRowToProduct(row: ProductRow): Product {
+  return {
+    id: row.id,
+    name: row.name,
+    brand: row.brand,
+    category: row.category as Product["category"],
+    subtitle: row.subtitle ?? row.description ?? "",
+    size: row.size ?? "",
+    priceNgn: row.price_ngn,
+    image: row.image_url ?? "",
+  };
 }
 
 export async function getActiveProducts(): Promise<Product[]> {
@@ -27,7 +43,7 @@ export async function getActiveProducts(): Promise<Product[]> {
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []).map(mapRowToProduct);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -43,7 +59,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     return null;
   }
 
-  return data;
+  return data ? mapRowToProduct(data) : null;
 }
 
 export const formatNgn = (amount: number) =>
