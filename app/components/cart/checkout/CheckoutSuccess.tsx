@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { SuccessCheck } from "@/components/ui/honest-success-check";
 
 interface CheckoutSuccessProps {
   orderRef: string;
@@ -15,7 +16,7 @@ export const CheckoutSuccess = ({
   email,
   paymentMethod,
 }: CheckoutSuccessProps) => {
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
   const bankName = process.env.NEXT_PUBLIC_BANK_NAME || "Fidelity Bank";
   const accountName =
     process.env.NEXT_PUBLIC_ACCOUNT_NAME || "Okafor Cynthia Tokunbo";
@@ -25,12 +26,21 @@ export const CheckoutSuccess = ({
     `Hi Nihonglow! I just completed a bank transfer for my pre-order.\n\nOrder Ref: ${orderRef}\nEmail: ${email}\n\nI'll attach my payment receipt right here.`,
   );
 
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+  const whatsappUrl = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
+    : "#";
 
   return (
     <div className="mx-auto max-w-xl rounded-3xl border border-[#E8E5DF] bg-[#FFFFFF] px-6 py-12 text-center sm:px-10">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EFECE6] text-[#3D6B4F]">
-        <CheckCircle2 className="h-6 w-6 stroke-[1.75]" />
+      <div className="mx-auto flex items-center justify-center">
+        <SuccessCheck
+          key={orderRef}
+          playKey={orderRef}
+          size={56}
+          color="#3D6B4F"
+          background="#EFECE6"
+          label="Pre-order confirmed"
+        />
       </div>
 
       <p className="mt-4 font-sans text-xs font-medium uppercase tracking-[0.2em] text-[#3D6B4F]">
@@ -88,12 +98,17 @@ export const CheckoutSuccess = ({
 
           <a
             href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3D6B4F] px-5 py-3 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90"
+            target={whatsappNumber ? "_blank" : undefined}
+            rel={whatsappNumber ? "noopener noreferrer" : undefined}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#3D6B4F] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-95"
           >
-            <MessageCircle className="h-4 w-4 stroke-[1.75]" />
-            Send Payment Receipt on WhatsApp
+            <img
+              src="/icons/whatsapp.png"
+              alt=""
+              aria-hidden="true"
+              className="h-4 w-4 object-contain"
+            />
+            <span>Send Payment Receipt on WhatsApp</span>
           </a>
         </div>
       )}

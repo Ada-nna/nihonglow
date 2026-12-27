@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, ImagePlus, X } from "lucide-react";
 import { RequestSuccess } from "./RequestSuccess";
 import { supabase } from "@/lib/supabase";
 
@@ -25,35 +25,117 @@ const INITIAL_STATE: RequestFormState = {
   notes: "",
 };
 
+const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 export const RequestForm = () => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [requestRef, setRequestRef] = useState<string | null>(null);
   const [form, setForm] = useState<RequestFormState>(INITIAL_STATE);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<{
     referenceCode: string;
     productName: string;
   } | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setSubmitError(null);
+
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      setSubmitError("Please upload a JPG, PNG, or WebP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setSubmitError("Image must be smaller than 2 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
+
+    setImageFile(file);
+    setImagePreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    if (imagePreviewUrl) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
+    setImageFile(null);
+    setImagePreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const handleSubmitRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const form = new FormData(e.currentTarget);
+    let uploadedImageUrl: string | null = null;
+
+    if (imageFile) {
+      const fileExt = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("request-images")
+        .upload(filePath, imageFile, {
+          contentType: imageFile.type,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        console.error("Supabase image upload error:", uploadError);
+        setSubmitError(
+          "Could not upload your image. Please try again or submit without it.",
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from("request-images")
+        .getPublicUrl(filePath);
+
+      uploadedImageUrl = publicUrlData.publicUrl;
+    }
+
     const referenceCode = `NG-REQ-${Math.floor(100000 + Math.random() * 900000)}`;
+    const normalizedProductName = form.productName.trim();
+    const parsedQty = Math.min(20, Math.max(1, Number(form.quantity) || 1));
 
     const { error } = await supabase.from("custom_requests").insert({
       reference_code: referenceCode,
-      full_name: String(form.get("fullName") || ""),
-      email: String(form.get("email") || ""),
-      whatsapp: form.get("whatsapp") ? String(form.get("whatsapp")) : null,
-      product_name: String(form.get("productName") || ""),
-      product_url: form.get("productUrl")
-        ? String(form.get("productUrl"))
-        : null,
-      quantity: Number(form.get("quantity") || 1),
-      notes: form.get("notes") ? String(form.get("notes")) : null,
+      full_name: form.fullName.trim(),
+      email: form.email.trim().toLowerCase(),
+      whatsapp: form.whatsapp.trim() || null,
+      product_name: normalizedProductName,
+      product_url: form.productUrl.trim() || null,
+      image_url: uploadedImageUrl,
+      quantity: parsedQty,
+      notes: form.notes.trim() || null,
       status: "Quote Review (Pending Stock Check)",
     });
 
@@ -66,7 +148,12 @@ export const RequestForm = () => {
       return;
     }
 
-    setRequestRef(referenceCode);
+    setSubmitted({
+      referenceCode,
+      productName: normalizedProductName,
+    });
+    setForm(INITIAL_STATE);
+    handleRemoveImage();
     setIsSubmitting(false);
   };
 
@@ -163,6 +250,68 @@ export const RequestForm = () => {
               </div>
             </div>
 
+            <div>
+              <label
+                htmlFor="req-image"
+                className="block font-sans text-xs font-medium text-[#1C1C1C]"
+              >
+                Product Screenshot or Photo (optional)
+              </label>
+
+              <input
+                ref={fileInputRef}
+                id="req-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+                className="sr-only"
+              />
+
+              {imagePreviewUrl ? (
+                <div className="mt-1.5 flex items-center justify-between gap-4 rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] p-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={imagePreviewUrl}
+                      alt="Selected product preview"
+                      className="h-14 w-14 shrink-0 rounded-lg border border-[#E8E5DF] object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate font-sans text-xs font-medium text-[#1C1C1C]">
+                        {imageFile?.name}
+                      </p>
+                      <p className="font-sans text-[11px] text-[#6B6A66]">
+                        {imageFile
+                          ? `${(imageFile.size / (1024 * 1024)).toFixed(2)} MB`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E8E5DF] bg-[#FFFFFF] px-3 py-1.5 font-sans text-xs font-medium text-[#4A4A48] transition-colors hover:border-[#1C1C1C] hover:text-[#1C1C1C]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <label
+                  htmlFor="req-image"
+                  className="mt-1.5 flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#D5D1C8] bg-[#FAF9F6] px-4 py-5 text-center transition-colors hover:border-[#1C1C1C]"
+                >
+                  <ImagePlus className="h-5 w-5 text-[#6B6A66]" />
+                  <span className="font-sans text-xs text-[#4A4A48]">
+                    <strong className="font-medium text-[#1C1C1C]">
+                      Tap to upload a screenshot
+                    </strong>{" "}
+                    (JPG, PNG, or WebP · Max 2 MB)
+                  </span>
+                </label>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
@@ -220,11 +369,23 @@ export const RequestForm = () => {
               />
             </div>
 
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-2xl border border-[#B44C3A]/30 bg-[#B44C3A]/10 px-4 py-3 font-sans text-xs text-[#8F3526]"
+              >
+                {submitError}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90"
+              disabled={isSubmitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Request Batch #01 Quote
+              {isSubmitting
+                ? "Submitting Request..."
+                : "Request Batch #01 Quote"}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>

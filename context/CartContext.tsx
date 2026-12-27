@@ -46,7 +46,6 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         if (Array.isArray(parsed)) setItems(parsed);
       }
     } catch {
-      // Ignore storage read errors in restricted contexts
     } finally {
       setHydrated(true);
     }
@@ -56,22 +55,31 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // Ignore storage write errors
-    }
+    } catch {}
   }, [items, hydrated]);
 
+  const getMaxStock = (product: Product): number => {
+    if (product.inStock === false) return 0;
+    if (typeof product.stockQty === "number")
+      return Math.max(0, product.stockQty);
+    return Number.POSITIVE_INFINITY;
+  };
+
   const addItem = useCallback((product: Product, quantity = 1) => {
+    const maxQty = getMaxStock(product);
+    if (maxQty <= 0 || quantity <= 0) return;
+
     setItems((prev) => {
       const existing = prev.find((entry) => entry.product.id === product.id);
       if (existing) {
+        const nextQty = Math.min(existing.quantity + quantity, maxQty);
         return prev.map((entry) =>
           entry.product.id === product.id
-            ? { ...entry, quantity: entry.quantity + quantity }
-            : entry
+            ? { ...entry, quantity: nextQty }
+            : entry,
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity: Math.min(quantity, maxQty) }];
     });
   }, []);
 
@@ -82,14 +90,17 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
       setItems((prev) =>
-        prev.filter((entry) => entry.product.id !== productId)
+        prev.filter((entry) => entry.product.id !== productId),
       );
       return;
     }
     setItems((prev) =>
-      prev.map((entry) =>
-        entry.product.id === productId ? { ...entry, quantity } : entry
-      )
+      prev.map((entry) => {
+        if (entry.product.id !== productId) return entry;
+        const maxQty = getMaxStock(entry.product);
+        if (maxQty <= 0) return entry;
+        return { ...entry, quantity: Math.min(quantity, maxQty) };
+      }),
     );
   }, []);
 
@@ -97,16 +108,16 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
 
   const totalItems = useMemo(
     () => items.reduce((sum, entry) => sum + entry.quantity, 0),
-    [items]
+    [items],
   );
 
   const subtotalNgn = useMemo(
     () =>
       items.reduce(
         (sum, entry) => sum + entry.product.priceNgn * entry.quantity,
-        0
+        0,
       ),
-    [items]
+    [items],
   );
 
   const value = useMemo<CartContextValue>(
@@ -132,7 +143,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       removeItem,
       updateQuantity,
       clearCart,
-    ]
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

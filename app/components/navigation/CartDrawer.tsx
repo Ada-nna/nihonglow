@@ -42,13 +42,11 @@ export function CartDrawer() {
           </SheetTitle>
         </SheetHeader>
 
-        {/* Batch Notice */}
         <div className="mt-4 rounded-lg bg-[#EFECE6] px-3 py-2 font-sans text-xs text-[#1C1C1C]">
           Ships in <strong>Batch #01</strong> · Est. Lagos Arrival:{" "}
           <strong>Jan 25</strong>
         </div>
 
-        {/* Cart Items */}
         <div className="flex-1 overflow-y-auto py-4">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
@@ -85,7 +83,6 @@ export function CartDrawer() {
                       ₦{(product.priceNgn * quantity).toLocaleString()}
                     </p>
 
-                    {/* Quantity Controls */}
                     <div className="mt-2 inline-flex items-center rounded-md border border-[#E8E5DF] bg-[#FFFFFF]">
                       <button
                         type="button"
@@ -123,7 +120,6 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* Footer / Checkout */}
         {items.length > 0 && (
           <div className="border-t border-[#E8E5DF] pt-4">
             <div className="mb-3 flex items-center justify-between font-sans">

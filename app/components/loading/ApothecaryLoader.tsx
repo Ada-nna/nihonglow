@@ -23,7 +23,6 @@ export const ApothecaryLoader = ({
           : "py-16"
       } ${className}`}
     >
-      {/* Minimal botanical ring + breathing core */}
       <div className="relative flex h-14 w-14 items-center justify-center">
         <span className="absolute inset-0 rounded-full border border-[#DEDAD2]" />
         <span className="absolute inset-0 animate-spin rounded-full border-t border-[#3D6B4F] [animation-duration:1.4s]" />

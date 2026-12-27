@@ -15,4 +15,7 @@ export interface Product {
   priceNgn: number;
   image: string;
   badge?: string;
+  inStock?: boolean;
+  stockQty?: number;
+  batchTag?: string;
 }

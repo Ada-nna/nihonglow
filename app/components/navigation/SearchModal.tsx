@@ -80,7 +80,7 @@ export function SearchModal({
           <DialogTitle>Search Nihonglow products</DialogTitle>
         </DialogHeader>
 
-        {/* Search Input */}
+        
         <div className="flex items-center gap-3 border-b border-[#E8E5DF] bg-[#FFFFFF] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[#6B6A66]" />
           <input
@@ -106,7 +106,7 @@ export function SearchModal({
           ))}
         </div>
 
-        {/* Results */}
+        
         <div className="max-h-72 overflow-y-auto p-2">
           {filtered.length > 0 ? (
             filtered.map((item) => (

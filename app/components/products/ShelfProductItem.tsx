@@ -19,7 +19,6 @@ export const ShelfProductItem = ({
 }: ShelfProductItemProps) => {
   return (
     <article className="group flex flex-col items-center text-center">
-      {/* Standing bottle well — no heavy card box */}
       <div className="relative flex h-52 w-full items-end justify-center px-3 pb-1 sm:h-60">
         <Image
           src={product.image}
@@ -30,7 +29,6 @@ export const ShelfProductItem = ({
         />
       </div>
 
-      {/* Centered editorial caption */}
       <div className="mt-3 flex flex-col items-center">
         <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#6B6A66]">
           {product.brand}

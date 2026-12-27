@@ -12,10 +12,12 @@ interface LookupResult {
 }
 
 export const TrackLookupForm = () => {
-  const [reference, setReference] = useState("");
+  const [reference, setReference] = useState<string>("");
   const [result, setResult] = useState<LookupResult | null>(null);
-  const [isSearching, setIsSearching] = useState(false);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
   const [notFound, setNotFound] = useState(false);
+  const [searchedRef, setSearchedRef] = useState<string>("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,14 +27,23 @@ export const TrackLookupForm = () => {
     setIsSearching(true);
     setNotFound(false);
     setResult(null);
+    setSearchedRef(ref);
+    setLookupError(null);
 
-    const { data: orderData } = await supabase
+    const { data: orderData, error: orderError } = await supabase
       .from("orders")
       .select(
         "reference_code, batch_name, status, subtotal_ngn, items, created_at, payment_method",
       )
       .eq("reference_code", ref)
       .maybeSingle();
+
+    if (orderError) {
+      console.error("Order lookup error:", orderError);
+      setLookupError("Could not check your order right now. Please try again.");
+      setIsSearching(false);
+      return;
+    }
 
     if (orderData) {
       const itemCount = Array.isArray(orderData.items)
@@ -57,11 +68,20 @@ export const TrackLookupForm = () => {
       return;
     }
 
-    const { data: reqData } = await supabase
+    const { data: reqData, error: reqError } = await supabase
       .from("custom_requests")
       .select("reference_code, product_name, quantity, status, created_at")
       .eq("reference_code", ref)
       .maybeSingle();
+
+    if (reqError) {
+      console.error("Custom request lookup error:", reqError);
+      setLookupError(
+        "Could not check your custom request right now. Please try again.",
+      );
+      setIsSearching(false);
+      return;
+    }
 
     if (reqData) {
       setResult({
@@ -119,6 +139,38 @@ export const TrackLookupForm = () => {
                   {reference.trim().toUpperCase()}
                 </strong>
                 . Double-check the code and try again.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {lookupError && (
+        <div
+          role="alert"
+          className="mt-5 rounded-2xl border border-[#B44C3A]/30 bg-[#B44C3A]/10 p-5 text-left"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#8F3526]" />
+            <p className="font-sans text-xs leading-relaxed text-[#8F3526]">
+              {lookupError}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {notFound && (
+        <div className="mt-5 rounded-2xl border border-[#E8E5DF] bg-[#EFECE6] p-5 text-left">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#6B6A66]" />
+            <div>
+              <p className="font-serif text-lg font-semibold text-[#1C1C1C]">
+                Reference not found
+              </p>
+              <p className="mt-1 font-sans text-xs leading-relaxed text-[#4A4A48]">
+                We couldn&apos;t find an order or custom request matching{" "}
+                <strong className="text-[#1C1C1C]">{searchedRef}</strong>.
+                Double-check the code and try again.
               </p>
             </div>
           </div>

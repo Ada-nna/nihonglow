@@ -29,10 +29,16 @@ export interface CheckoutFormData {
 }
 
 interface CheckoutFormProps {
-  onSubmitOrder: (data: CheckoutFormData) => void;
+  onSubmitOrder: (data: CheckoutFormData) => void | Promise<void>;
+  isSubmitting?: boolean;
+  error?: string | null;
 }
 
-export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
+export const CheckoutForm = ({
+  onSubmitOrder,
+  isSubmitting = false,
+  error = null,
+}: CheckoutFormProps) => {
   const [form, setForm] = useState<CheckoutFormData>({
     fullName: "",
     email: "",
@@ -46,7 +52,17 @@ export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmitOrder(form);
+    if (isSubmitting) return;
+
+    onSubmitOrder({
+      ...form,
+      fullName: form.fullName.trim(),
+      email: form.email.trim().toLowerCase(),
+      phone: form.phone.trim(),
+      city: form.city.trim(),
+      address: form.address.trim(),
+      notes: form.notes.trim(),
+    });
   };
 
   return (
@@ -54,7 +70,6 @@ export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
       onSubmit={handleSubmit}
       className="space-y-8 rounded-3xl border border-[#E8E5DF] bg-[#FFFFFF] p-6 sm:p-8"
     >
-      {/* Contact */}
       <div>
         <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
           Contact Details
@@ -116,7 +131,6 @@ export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
         </div>
       </div>
 
-      {/* Delivery */}
       <div className="border-t border-[#E8E5DF] pt-6">
         <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
           Delivery in Nigeria
@@ -198,20 +212,26 @@ export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
         </div>
       </div>
 
-      {/* Payment Method */}
       <div className="border-t border-[#E8E5DF] pt-6">
         <h2 className="font-serif text-2xl font-semibold text-[#1C1C1C]">
           Payment Method
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div
+          role="radiogroup"
+          aria-label="Payment method"
+          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
+        >
           <button
             type="button"
+            role="radio"
+            aria-checked={form.paymentMethod === "transfer"}
+            disabled={isSubmitting}
             onClick={() => setForm({ ...form, paymentMethod: "transfer" })}
             className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
               form.paymentMethod === "transfer"
                 ? "border-[#1C1C1C] bg-[#EFECE6]"
                 : "border-[#E8E5DF] bg-[#FAF9F6] hover:border-[#C8C3B8]"
-            }`}
+            } disabled:cursor-not-allowed disabled:opacity-60`}
           >
             <Landmark className="h-5 w-5 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
             <div>
@@ -226,31 +246,45 @@ export const CheckoutForm = ({ onSubmitOrder }: CheckoutFormProps) => {
 
           <button
             type="button"
-            onClick={() => setForm({ ...form, paymentMethod: "paystack" })}
-            className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
-              form.paymentMethod === "paystack"
-                ? "border-[#1C1C1C] bg-[#EFECE6]"
-                : "border-[#E8E5DF] bg-[#FAF9F6] hover:border-[#C8C3B8]"
-            }`}
+            role="radio"
+            aria-checked={false}
+            disabled
+            aria-disabled="true"
+            className="flex cursor-not-allowed items-center justify-between gap-3 rounded-2xl border border-[#E8E5DF] bg-[#FAF9F6]/70 p-4 text-left opacity-60"
           >
-            <CreditCard className="h-5 w-5 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
-            <div>
-              <p className="font-sans text-sm font-medium text-[#1C1C1C]">
-                Card / Paystack
-              </p>
-              <p className="font-sans text-[11px] text-[#6B6A66]">
-                Instant confirmation (soon)
-              </p>
+            <div className="flex items-center gap-3">
+              <CreditCard className="h-5 w-5 shrink-0 text-[#6B6A66] stroke-[1.75]" />
+              <div>
+                <p className="font-sans text-sm font-medium text-[#4A4A48]">
+                  Card / Paystack
+                </p>
+                <p className="font-sans text-[11px] text-[#6B6A66]">
+                  Unavailable for Batch #01
+                </p>
+              </div>
             </div>
+            <span className="rounded-full bg-[#EFECE6] px-2 py-0.5 font-sans text-[10px] font-medium text-[#6B6A66]">
+              Soon
+            </span>
           </button>
         </div>
       </div>
 
+      {error && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-[#B44C3A]/30 bg-[#B44C3A]/10 px-4 py-3 font-sans text-xs text-[#8F3526]"
+        >
+          {error}
+        </div>
+      )}
+
       <button
         type="submit"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90"
+        disabled={isSubmitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1C1C] px-6 py-3.5 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Place Batch #01 Pre-Order
+        {isSubmitting ? "Submitting Pre-Order..." : "Place Batch #01 Pre-Order"}
         <ArrowRight className="h-4 w-4" />
       </button>
     </form>

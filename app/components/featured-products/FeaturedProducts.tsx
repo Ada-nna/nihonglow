@@ -49,7 +49,6 @@ const FeaturedProducts = ({ onAddToCart }: FeaturedProductsProps) => {
       className="w-full border-b border-[#E8E5DF] bg-[#FAF9F6]"
     >
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        {/* Header Row */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#E8E5DF] bg-[#FFFFFF] px-3 py-1 font-sans text-[11px] font-medium uppercase tracking-wider text-[#4A4A48]">

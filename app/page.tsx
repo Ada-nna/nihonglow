@@ -12,7 +12,7 @@ const Page = () => {
   const { products, isLoading } = useCatalog();
 
   if (isLoading && products.length === 0) {
-    return <BlurBackgroundLoader label="Loading Batch #01..." />;
+    return <BlurBackgroundLoader />;
   }
 
   return (

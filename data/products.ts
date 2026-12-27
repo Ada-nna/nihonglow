@@ -19,6 +19,11 @@ interface ProductRow {
 }
 
 function mapRowToProduct(row: ProductRow): Product {
+  const stockQty =
+    typeof row.stock_qty === "number" ? Math.max(0, row.stock_qty) : undefined;
+  const inStock =
+    row.in_stock === false ? false : stockQty === undefined ? true : stockQty > 0;
+
   return {
     id: row.id,
     name: row.name,
@@ -26,8 +31,11 @@ function mapRowToProduct(row: ProductRow): Product {
     category: row.category as Product["category"],
     subtitle: row.subtitle ?? row.description ?? "",
     size: row.size ?? "",
-    priceNgn: row.price_ngn,
+    priceNgn: Number(row.price_ngn),
     image: row.image_url ?? "",
+    stockQty,
+    inStock,
+    batchTag: row.batch_tag ?? undefined,
   };
 }
 

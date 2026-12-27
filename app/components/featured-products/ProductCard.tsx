@@ -14,6 +14,10 @@ interface ProductCardProps {
 }
 
 export const ProductCard = ({ product, isAdded, onAdd }: ProductCardProps) => {
+  const isSoldOut =
+    product.inStock === false ||
+    (typeof product.stockQty === "number" && product.stockQty <= 0);
+
   return (
     <article className="group flex flex-col">
       <div className="relative aspect-4/5 w-full overflow-hidden rounded-3xl border border-[#E8E5DF] bg-[#EFECE6]">
@@ -49,11 +53,12 @@ export const ProductCard = ({ product, isAdded, onAdd }: ProductCardProps) => {
               ? `${product.name} added to pre-order bag`
               : `Pre-order ${product.name}`
           }
-          className={`absolute bottom-3.5 right-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition-all duration-200 ${
+          className={`absolute bottom-3.5 right-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
             isAdded
               ? "border-[#3D6B4F] bg-[#3D6B4F] text-[#FAF9F6]"
               : "border-[#E8E5DF] bg-[#FFFFFF] text-[#1C1C1C] hover:scale-105 hover:border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FAF9F6]"
           }`}
+          disabled={isSoldOut}
         >
           {isAdded ? (
             <Check className="h-4 w-4 stroke-2" />
