@@ -3,7 +3,7 @@ import { Clock, RefreshCcw, ShieldCheck } from "lucide-react";
 export const QUOTE_STEPS = [
   {
     icon: Clock,
-    title: "24–48 Hour Retail Check",
+    title: "24-48 Hour Retail Check",
     detail:
       "We verify live stock and current Yen pricing at authorized retailers in Japan.",
   },

@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckoutView } from "@/app/components/checkout/CheckoutView";
+import { CheckoutView } from "@/app/components/cart/checkout/CheckoutView";
 
 const CheckoutPage = () => {
   return (
