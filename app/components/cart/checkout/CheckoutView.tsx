@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CheckoutForm, CheckoutFormData } from "./CheckoutForm";
@@ -10,20 +11,57 @@ import { CheckoutSuccess } from "./CheckoutSuccess";
 
 export const CheckoutView = () => {
   const { items, totalItems, subtotalNgn, clearCart } = useCart();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
     orderRef: string;
     email: string;
     paymentMethod: "transfer" | "paystack";
   } | null>(null);
 
-  const handleSubmitOrder = (data: CheckoutFormData) => {
-    const orderRef = `NG-B01-${Math.floor(100000 + Math.random() * 900000)}`;
+  const handleSubmitOrder = async (formData: CheckoutFormData) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const referenceCode = `NG-B01-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const { error } = await supabase.from("orders").insert({
+      reference_code: referenceCode,
+      batch_name: "Batch #01",
+      full_name: formData.fullName,
+      email: formData.email,
+      phone: formData.phone,
+      state: formData.state,
+      city: formData.city,
+      address: formData.address,
+      notes: formData.notes || null,
+      payment_method: formData.paymentMethod,
+      items: items.map(({ product, quantity }) => ({
+        id: product.id,
+        brand: product.brand,
+        name: product.name,
+        size: product.size,
+        priceNgn: product.priceNgn,
+        quantity,
+      })),
+      subtotal_ngn: subtotalNgn,
+      status: "Pre-Order Received",
+    });
+
+    if (error) {
+      console.error("Supabase order insert error:", error);
+      setSubmitError("Could not place your order right now. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
     setConfirmation({
-      orderRef,
-      email: data.email.trim(),
-      paymentMethod: data.paymentMethod,
+      orderRef: referenceCode,
+      email: formData.email,
+      paymentMethod: formData.paymentMethod,
     });
     clearCart();
+    setIsSubmitting(false);
   };
 
   if (confirmation) {
