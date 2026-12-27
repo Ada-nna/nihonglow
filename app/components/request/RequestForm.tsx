@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { RequestSuccess } from "./RequestSuccess";
+import { supabase } from "@/lib/supabase";
 
 export interface RequestFormState {
   fullName: string;
@@ -25,21 +26,48 @@ const INITIAL_STATE: RequestFormState = {
 };
 
 export const RequestForm = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [requestRef, setRequestRef] = useState<string | null>(null);
   const [form, setForm] = useState<RequestFormState>(INITIAL_STATE);
   const [submitted, setSubmitted] = useState<{
     referenceCode: string;
     productName: string;
   } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmitRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // TODO: Connect to Supabase `custom_requests` table
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const form = new FormData(e.currentTarget);
     const referenceCode = `NG-REQ-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmitted({
-      referenceCode,
-      productName: form.productName.trim(),
+
+    const { error } = await supabase.from("custom_requests").insert({
+      reference_code: referenceCode,
+      full_name: String(form.get("fullName") || ""),
+      email: String(form.get("email") || ""),
+      whatsapp: form.get("whatsapp") ? String(form.get("whatsapp")) : null,
+      product_name: String(form.get("productName") || ""),
+      product_url: form.get("productUrl")
+        ? String(form.get("productUrl"))
+        : null,
+      quantity: Number(form.get("quantity") || 1),
+      notes: form.get("notes") ? String(form.get("notes")) : null,
+      status: "Quote Review (Pending Stock Check)",
     });
-    setForm(INITIAL_STATE);
+
+    if (error) {
+      console.error("Supabase request insert error:", error);
+      setSubmitError(
+        "Could not submit your request right now. Please try again.",
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
+    setRequestRef(referenceCode);
+    setIsSubmitting(false);
   };
 
   return (
@@ -52,7 +80,7 @@ export const RequestForm = () => {
             onReset={() => setSubmitted(null)}
           />
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmitRequest} className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label

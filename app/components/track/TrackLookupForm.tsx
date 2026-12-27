@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Search, CheckCircle2 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { Search, CheckCircle2, AlertCircle } from "lucide-react";
 
 interface LookupResult {
   reference: string;
@@ -13,29 +14,75 @@ interface LookupResult {
 export const TrackLookupForm = () => {
   const [reference, setReference] = useState("");
   const [result, setResult] = useState<LookupResult | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = reference.trim().toUpperCase();
-    if (!trimmed) return;
+    const ref = reference.trim().toUpperCase();
+    if (!ref) return;
 
-    const isQuote = trimmed.startsWith("NG-REQ");
-    setResult({
-      reference: trimmed,
-      batch: "Batch #01",
-      stage: isQuote
-        ? "Quote Review (Pending Stock Check)"
-        : "Pre-Order Window Open",
-      note: isQuote
-        ? "We verify Japanese retail stock within 24–48 hours and send an all-in Naira quote before any payment."
-        : "Your reservation is queued under Batch #01 (closes Jan 10). Live milestone updates will sync once order tracking is connected.",
-    });
+    setIsSearching(true);
+    setNotFound(false);
+    setResult(null);
+
+    const { data: orderData } = await supabase
+      .from("orders")
+      .select(
+        "reference_code, batch_name, status, subtotal_ngn, items, created_at, payment_method",
+      )
+      .eq("reference_code", ref)
+      .maybeSingle();
+
+    if (orderData) {
+      const itemCount = Array.isArray(orderData.items)
+        ? orderData.items.reduce(
+            (sum: number, item: { quantity?: number }) =>
+              sum + (item.quantity ?? 1),
+            0,
+          )
+        : 0;
+
+      setResult({
+        reference: orderData.reference_code,
+        batch: orderData.batch_name,
+        stage: orderData.status,
+        note: `Pre-order of ${itemCount} item(s) totaling ₦${Number(
+          orderData.subtotal_ngn,
+        ).toLocaleString()} via ${
+          orderData.payment_method === "transfer" ? "Bank Transfer" : "Paystack"
+        }. Placed on ${new Date(orderData.created_at).toLocaleDateString()}.`,
+      });
+      setIsSearching(false);
+      return;
+    }
+
+    const { data: reqData } = await supabase
+      .from("custom_requests")
+      .select("reference_code, product_name, quantity, status, created_at")
+      .eq("reference_code", ref)
+      .maybeSingle();
+
+    if (reqData) {
+      setResult({
+        reference: reqData.reference_code,
+        batch: "Custom Request",
+        stage: reqData.status,
+        note: `Request for "${reqData.product_name}" (Qty: ${
+          reqData.quantity
+        }). Submitted on ${new Date(reqData.created_at).toLocaleDateString()}.`,
+      });
+    } else {
+      setNotFound(true);
+    }
+
+    setIsSearching(false);
   };
 
   return (
     <div className="mx-auto mt-8 max-w-xl">
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleTrack}
         className="flex flex-col gap-2.5 sm:flex-row"
       >
         <div className="relative flex-1">
@@ -51,11 +98,32 @@ export const TrackLookupForm = () => {
         </div>
         <button
           type="submit"
-          className="rounded-full bg-[#1C1C1C] px-6 py-3 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90"
+          disabled={isSearching}
+          className="rounded-full bg-[#1C1C1C] px-6 py-3 font-sans text-sm font-medium text-[#FAF9F6] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          Check Status
+          {isSearching ? "Checking..." : "Check Status"}
         </button>
       </form>
+
+      {notFound && (
+        <div className="mt-5 rounded-2xl border border-[#E8E5DF] bg-[#EFECE6] p-5 text-left">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#6B6A66]" />
+            <div>
+              <p className="font-serif text-lg font-semibold text-[#1C1C1C]">
+                Reference not found
+              </p>
+              <p className="mt-1 font-sans text-xs leading-relaxed text-[#4A4A48]">
+                We couldn&apos;t find an order or custom request matching{" "}
+                <strong className="text-[#1C1C1C]">
+                  {reference.trim().toUpperCase()}
+                </strong>
+                . Double-check the code and try again.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {result && (
         <div className="mt-5 rounded-2xl border border-[#3D6B4F]/30 bg-[#EFECE6] p-5 text-left">

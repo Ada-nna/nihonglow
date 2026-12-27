@@ -1,100 +1,50 @@
-import { Category, Product } from "@/types/product";
+import { supabase } from "@/lib/supabase";
 
-export const CATEGORIES: Category[] = [
-  "All",
-  "Sunscreens",
-  "Brightening",
-  "Toners",
-  "Cleansers",
-];
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  price_ngn: number;
+  batch_tag: string;
+  in_stock: boolean;
+  stock_qty: number | null;
+  image_url: string | null;
+  description: string | null;
+  is_active: boolean;
+}
 
-export const FEATURED_PRODUCTS: Product[] = [
-  {
-    id: "biore-uv-aqua-rich",
-    brand: "Bioré UV",
-    name: "Aqua Rich Watery Essence",
-    subtitle: "Lightweight SPF 50+ PA++++, zero white cast",
-    category: "Sunscreens",
-    size: "70g",
-    priceNgn: 16500,
-    image: "/images/products/bioreUV.png",
-    badge: "Bestseller",
-  },
-  {
-    id: "melano-cc-essence",
-    brand: "Rohto Melano CC",
-    name: "Vitamin C Brightening Essence",
-    subtitle: "Targets dark spots & post-acne marks",
-    category: "Brightening",
-    size: "20ml",
-    priceNgn: 18500,
-    image: "/images/products/vitc.png",
-    badge: "Batch Favorite",
-  },
-  {
-    id: "hada-labo-gokujyun",
-    brand: "Hada Labo",
-    name: "Gokujyun Hydrating Lotion",
-    subtitle: "Multi-weight hyaluronic acid barrier toner",
-    category: "Toners",
-    size: "170ml",
-    priceNgn: 15000,
-    image: "/images/products/hadalabo.png",
-  },
-  {
-    id: "dhc-cleansing-oil",
-    brand: "DHC",
-    name: "Deep Cleansing Oil",
-    subtitle: "Melts sunscreen & makeup without stripping",
-    category: "Cleansers",
-    size: "70ml",
-    priceNgn: 19000,
-    image: "/images/products/DCO.png",
-  },
-  {
-    id: "anessa-perfect-uv",
-    brand: "Shiseido Anessa",
-    name: "Perfect UV Skincare Milk",
-    subtitle: "Sweat- & humidity-resistant SPF 50+ PA++++",
-    category: "Sunscreens",
-    size: "60ml",
-    priceNgn: 36000,
-    image: "/images/products/anessa.png",
-    badge: "Humid Weather",
-  },
-  {
-    id: "curel-foaming-wash",
-    brand: "Curél",
-    name: "Intensive Moisture Foaming Wash",
-    subtitle: "Ceramide-safe cleanser for sensitive skin",
-    category: "Cleansers",
-    size: "150ml",
-    priceNgn: 22500,
-    image: "/images/products/curel.png",
-  },
-  {
-    id: "kikumasamune-high-moist",
-    brand: "Kikumasamune",
-    name: "Sake Skin Lotion High Moist",
-    subtitle: "Brightening rice ferment & ceramide toner",
-    category: "Toners",
-    size: "500ml",
-    priceNgn: 17500,
-    image: "/images/products/sake.png",
-  },
-  {
-    id: "naturie-hatomugi-gel",
-    brand: "Naturie",
-    name: "Hatomugi Skin Conditioning Gel",
-    subtitle: "Oil-free cooling gel moisturizer for heat",
-    category: "Toners",
-    size: "180g",
-    priceNgn: 14500,
-    image: "/images/products/naturie.png",
-  },
-];
+export async function getActiveProducts(): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
 
-export const PRODUCTS = FEATURED_PRODUCTS;
+  if (error) {
+    console.error("Supabase products fetch error:", error);
+    return [];
+  }
+
+  return data ?? [];
+}
+
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Supabase product detail error:", error);
+    return null;
+  }
+
+  return data;
+}
 
 export const formatNgn = (amount: number) =>
   new Intl.NumberFormat("en-NG", {
