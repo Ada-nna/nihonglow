@@ -80,7 +80,10 @@ export const ProductCard = ({ product, isAdded, onAdd }: ProductCardProps) => {
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1 line-clamp-2 font-sans text-xs leading-relaxed text-[#6B6A66]">
+        <p
+          title={product.subtitle}
+          className="mt-1 truncate cursor-default font-sans text-xs leading-relaxed text-[#6B6A66]"
+        >
           {product.subtitle}
         </p>
       </div>

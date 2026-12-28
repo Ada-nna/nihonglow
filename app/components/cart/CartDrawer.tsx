@@ -13,6 +13,8 @@ function getMaxStock(product: Product): number {
   if (typeof product.stockQty === "number")
     return Math.max(0, product.stockQty);
   return Number.POSITIVE_INFINITY;
+
+  
 }
 
 export const CartDrawer = () => {
@@ -41,6 +43,8 @@ export const CartDrawer = () => {
   }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
+
+  
 
   return (
     <div
@@ -117,6 +121,7 @@ export const CartDrawer = () => {
               {items.map(({ product, quantity }) => {
                 const maxQty = getMaxStock(product);
                 const atMax = Number.isFinite(maxQty) && quantity >= maxQty;
+                const atMin = quantity <= 1;
 
                 return (
                   <li key={product.id} className="flex gap-4 py-5 first:pt-0">
@@ -159,6 +164,7 @@ export const CartDrawer = () => {
                               updateQuantity(product.id, quantity - 1)
                             }
                             aria-label="Decrease quantity"
+                            disabled={atMin}
                             className="flex h-7 w-7 items-center justify-center rounded-l-full text-[#1C1C1C] hover:bg-[#EFECE6]"
                           >
                             <Minus className="h-3 w-3" />

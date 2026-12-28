@@ -25,7 +25,7 @@ export const ShelfProductItem = ({
           alt={`${product.brand} ${product.name}`}
           width={240}
           height={240}
-          className="max-h-full w-auto object-contain drop-shadow-[0_14px_16px_rgba(28,28,28,0.14)] transition-transform duration-300 ease-out group-hover:-translate-y-1.5"
+          className="max-h-full w-auto object-contain drop-shadow-[0_14px_16px_rgba(28,28,28,0.14)] transition-transform duration-300 ease-out group-hover:scale-105"
         />
       </div>
 
