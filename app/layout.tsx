@@ -4,9 +4,7 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { CatalogProvider } from "./components/CatalogProvider";
-import { CartDrawer } from "./components/cart/CartDrawer";
-import Footer from "./components/footer/Footer";
-import SiteHeader from "./components/navigation/SiteHeader";
+import { StorefrontShell } from "./components/StorefrontShell";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -43,10 +41,7 @@ export default function RootLayout({
         <CatalogProvider>
           <CartProvider>
             <ScrollToTop />
-            <SiteHeader />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <CartDrawer />
+            <StorefrontShell>{children}</StorefrontShell>
           </CartProvider>
         </CatalogProvider>
       </body>

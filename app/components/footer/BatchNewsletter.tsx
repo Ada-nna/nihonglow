@@ -10,7 +10,7 @@ export const BatchNewsletter = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
-    // TODO: Connect to Supabase newsletter table
+    // TODO: Connect to Supabase newsletter 
     setSubmitted(true);
     setEmail("");
   };

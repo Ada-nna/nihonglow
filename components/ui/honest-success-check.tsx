@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-// --- ease (Honest UI, ease.ts) ---
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 export const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 export const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
@@ -44,23 +43,14 @@ export const SPRING_MOUSE = {
   mass: 0.3,
 } as const;
 
-// --- success-check (Honest UI, success-check.tsx) ---
 export interface SuccessCheckProps {
-  /** Draws the check when true and clears it when false. Default true. */
   show?: boolean;
-  /** Change this value to play the animation again. */
   playKey?: string | number;
-  /** Diameter in pixels. Default 56. */
   size?: number;
-  /** Stroke and burst color. Any CSS color. Defaults to the theme's success color. */
   color?: string;
-  /** Soft fill behind the check. Any CSS color. Defaults to a tint of the success color. */
   background?: string;
-  /** Plays the ring of particles behind the circle. Default true. */
   burst?: boolean;
-  /** Accessible name, such as "Payment sent". Without it the check is decorative. */
   label?: string;
-  /** Called once the check has finished drawing. */
   onComplete?: () => void;
   className?: string;
 }

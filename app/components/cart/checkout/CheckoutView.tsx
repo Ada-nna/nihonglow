@@ -25,17 +25,21 @@ export const CheckoutView = () => {
 
     const referenceCode = `NG-B01-${Math.floor(100000 + Math.random() * 900000)}`;
 
+    const deliveryLocation = [formData.city, formData.state]
+      .filter(Boolean)
+      .join(", ");
+
     const { error } = await supabase.from("orders").insert({
       reference_code: referenceCode,
-      batch_name: "Batch #01",
+      batch_number: "Batch #01",
       full_name: formData.fullName,
       email: formData.email,
-      phone: formData.phone,
-      state: formData.state,
-      city: formData.city,
-      address: formData.address,
-      notes: formData.notes || null,
-      payment_method: formData.paymentMethod,
+      whatsapp: formData.phone,
+      delivery_city: deliveryLocation,
+      delivery_address: formData.address,
+      notes: formData.notes
+        ? `[${formData.paymentMethod}] ${formData.notes}`
+        : `[${formData.paymentMethod}]`,
       items: items.map(({ product, quantity }) => ({
         id: product.id,
         brand: product.brand,
@@ -45,7 +49,7 @@ export const CheckoutView = () => {
         quantity,
       })),
       subtotal_ngn: subtotalNgn,
-      status: "Pre-Order Received",
+      status: "Awaiting Payment Confirmation",
     });
 
     if (error) {
@@ -109,8 +113,14 @@ export const CheckoutView = () => {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
       <div className="lg:col-span-7">
+        {submitError && (
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-xs text-red-700">
+            {submitError}
+          </div>
+        )}
         <CheckoutForm onSubmitOrder={handleSubmitOrder} />
       </div>
+
       <div className="lg:col-span-5">
         <CheckoutSummary
           items={items}
