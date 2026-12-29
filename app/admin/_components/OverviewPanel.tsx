@@ -217,7 +217,7 @@ export function OverviewPanel({
                 appear here.
               </p>
             ) : (
-              <ChartContainer config={chartConfig} className="h-[220px] w-full">
+              <ChartContainer config={chartConfig} className="h-55 w-full">
                 <AreaChart
                   accessibilityLayer
                   data={stats.trend}

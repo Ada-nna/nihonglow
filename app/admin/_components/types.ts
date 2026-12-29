@@ -66,6 +66,33 @@ export const REQUEST_STATUSES = [
   "Out of Stock / Closed",
 ];
 
+export type ProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  category: string;
+  size: string | null;
+  price_ngn: number;
+  batch_tag: string;
+  in_stock: boolean;
+  stock_qty: number;
+  image_url: string | null;
+  description: string | null;
+  is_active: boolean;
+  created_at?: string;
+};
+
+export const PRODUCT_CATEGORIES = [
+  "Toners",
+  "Sunscreens",
+  "Brightening",
+  "Cleansers",
+  "Moisturizers",
+  "Treatments",
+  "Body Care",
+];
+
 export function cleanPhone(phone?: string | null): string {
   if (!phone) return "";
   return phone.replace(/[^\d]/g, "");

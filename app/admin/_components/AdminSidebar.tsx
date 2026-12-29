@@ -6,6 +6,7 @@ import {
   Package,
   MessageSquare,
   ShoppingBag,
+  Sparkles,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -13,7 +14,12 @@ import {
   X,
 } from "lucide-react";
 
-export type AdminView = "overview" | "orders" | "requests" | "list";
+export type AdminView =
+  | "overview"
+  | "orders"
+  | "requests"
+  | "list"
+  | "products";
 
 type AdminSidebarProps = {
   activeView: AdminView;
@@ -23,6 +29,7 @@ type AdminSidebarProps = {
     pendingPayments: number;
     openRequests: number;
     shoppingUnits: number;
+    products: number;
   };
   adminEmail?: string | null;
   role?: "admin" | "partner";
@@ -72,6 +79,13 @@ export function AdminSidebar({
       label: "Shopping List",
       icon: ShoppingBag,
       badge: counts.shoppingUnits,
+      partnerVisible: false,
+    },
+    {
+      id: "products",
+      label: "Products",
+      icon: Sparkles,
+      badge: counts.products,
       partnerVisible: false,
     },
   ];
@@ -168,7 +182,6 @@ export function AdminSidebar({
 
   return (
     <>
-      
       <div className="flex items-center justify-between border-b border-[#E8E5DF] bg-white px-4 py-3 lg:hidden">
         <div>
           <p className="font-serif text-base font-semibold text-[#1C1C1C]">
@@ -186,7 +199,6 @@ export function AdminSidebar({
         </button>
       </div>
 
-      
       <aside
         className={`hidden shrink-0 flex-col border-r border-[#E8E5DF] bg-white transition-all lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto ${
           collapsed ? "w-18" : "w-60"
@@ -195,7 +207,6 @@ export function AdminSidebar({
         {renderNavContent(collapsed)}
       </aside>
 
-      
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div

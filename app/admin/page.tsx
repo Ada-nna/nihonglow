@@ -4,18 +4,18 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { AdminHeader } from "./_components/AdminHeader";
-import { AdminMetrics } from "./_components/AdminMetrics";
 import { OrdersTable } from "./_components/OrdersTable";
 import { RequestsTable } from "./_components/RequestsTable";
 import { ShoppingList } from "./_components/ShoppingList";
+import { ProductsTable } from "./_components/ProductsTable";
 import type {
   OrderRow,
   RequestRow,
   ShoppingListItem,
+  ProductRow,
 } from "./_components/types";
 import { AdminSidebar, AdminView } from "./_components/AdminSidebar";
 import { OverviewPanel } from "./_components/OverviewPanel";
-
 
 const UNPAID_STATUSES = [
   "Awaiting Payment Confirmation",
@@ -29,6 +29,7 @@ const AdminDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [products, setProducts] = useState<ProductRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<AdminView>("overview");
 
@@ -36,7 +37,7 @@ const AdminDashboardPage = () => {
     setLoading(true);
     setError(null);
 
-    const [ordersRes, requestsRes] = await Promise.all([
+    const [ordersRes, requestsRes, productsRes] = await Promise.all([
       supabase
         .from("orders")
         .select("*")
@@ -45,6 +46,7 @@ const AdminDashboardPage = () => {
         .from("custom_requests")
         .select("*")
         .order("created_at", { ascending: false }),
+      supabase.from("products").select("*").order("name", { ascending: true }),
     ]);
 
     if (ordersRes.error) {
@@ -61,6 +63,16 @@ const AdminDashboardPage = () => {
       );
     } else {
       setRequests((requestsRes.data as RequestRow[]) || []);
+    }
+
+    if (productsRes.error) {
+      setError((prev) =>
+        prev
+          ? `${prev} | Products error: ${productsRes.error.message}`
+          : `Products error: ${productsRes.error.message}`,
+      );
+    } else {
+      setProducts((productsRes.data as ProductRow[]) || []);
     }
 
     setLoading(false);
@@ -96,7 +108,6 @@ const AdminDashboardPage = () => {
     setError(null);
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
 
-    
     const { data, error: err } = await supabase
       .from("orders")
       .update({ status })
@@ -218,6 +229,7 @@ const AdminDashboardPage = () => {
           pendingPayments: metrics.pendingOrders,
           openRequests: metrics.openRequests,
           shoppingUnits: shoppingList.reduce((sum, i) => sum + i.totalQty, 0),
+          products: products.length,
         }}
         onLogout={handleLogout}
       />
@@ -275,6 +287,10 @@ const AdminDashboardPage = () => {
                 );
               }}
             />
+          )}
+
+          {activeTab === "products" && (
+            <ProductsTable products={products} onRefresh={fetchData} />
           )}
         </main>
       </div>
