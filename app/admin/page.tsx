@@ -25,8 +25,8 @@ const UNPAID_STATUSES = [
 
 const AdminDashboardPage = () => {
   const router = useRouter();
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(true);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);

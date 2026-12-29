@@ -23,9 +23,9 @@ function buildWhatsAppMessage(order: OrderRow): string {
     case "Awaiting Payment Confirmation":
       return `Hi ${firstName}! Thank you for your Eastglow Batch #01 pre-order (${order.reference_code}) totaling ${total}. Please share your transfer receipt here so we can lock in your items before Jan 10.`;
     case "Payment Confirmed":
-      return `Hi ${firstName}! We've confirmed your payment of ${total} for Eastglow Batch #01 (${order.reference_code}). Your items are locked in for sourcing in Japan — est. Lagos arrival is Jan 25.`;
+      return `Hi ${firstName}! We've confirmed your payment of ${total} for Eastglow Batch #01 (${order.reference_code}). Your items are locked in for sourcing in Japan - est. Lagos arrival is Jan 25.`;
     case "Sourced in Japan":
-      return `Hi ${firstName}! Good news — your Eastglow Batch #01 items (${order.reference_code}) have been freshly sourced in Japan and are being prepped for shipment to Lagos.`;
+      return `Hi ${firstName}! Good news! Your Eastglow Batch #01 items (${order.reference_code}) have been freshly sourced in Japan and are being prepped for shipment to Lagos.`;
     case "Dispatched to Lagos":
       return `Hi ${firstName}! Your Eastglow Batch #01 order (${order.reference_code}) is on its way to Lagos. We'll reach out shortly to coordinate delivery to ${location}.`;
     case "Ready for Pickup":

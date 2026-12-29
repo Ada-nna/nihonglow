@@ -104,7 +104,7 @@ export function RequestsTable({
                           <span>Send Quote</span>
                         </button>
                       ) : (
-                        <span className="text-[#8E8D88]">—</span>
+                        <span className="text-[#8E8D88]">-</span>
                       )}
                     </td>
                   </tr>

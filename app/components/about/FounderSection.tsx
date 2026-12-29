@@ -45,10 +45,9 @@ export const FounderSection = ({
               Who is behind it
             </p>
             <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-[#1C1C1C] sm:text-4xl">
-              Hi, I&apos;m Naya. I studied chemistry in Nigeria and now live in
-              Japan.
+              Hi, I&apos;m Cynthia Okafor. I studied chemistry in Nigeria and
+              now live in Japan.
             </h2>
-
             <p className="mt-5 font-sans text-sm leading-relaxed text-[#4A4A48] sm:text-base">
               I started Eastglow after friends kept asking me to bring back
               sunscreens and formulas they couldn&apos;t easily source or trust
