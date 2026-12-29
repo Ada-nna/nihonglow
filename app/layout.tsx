@@ -18,7 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Nihonglow | Authentic Japanese Skincare",
+  title: "Eastglow | Authentic Japanese Skincare",
   description:
     "Pre-order curated Japanese skincare or request custom sourcing directly from Japan to Nigeria.",
 };

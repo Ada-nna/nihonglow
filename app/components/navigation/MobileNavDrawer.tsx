@@ -41,7 +41,7 @@ export const MobileNavDrawer = ({
       >
         <SheetHeader className="border-b border-[#E8E5DF] pb-4 text-left">
           <SheetTitle className="font-serif text-2xl font-semibold tracking-tight text-[#1C1C1C]">
-            Nihonglow
+            Eastglow
           </SheetTitle>
         </SheetHeader>
 

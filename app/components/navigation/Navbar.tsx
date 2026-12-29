@@ -47,7 +47,7 @@ const Navbar = ({ onSearchClick, onCartClick }: NavbarProps) => {
             href="/"
             className="font-serif text-xl font-semibold tracking-tight text-[#1C1C1C] sm:text-2xl"
           >
-            Nihonglow
+            Eastglow
           </Link>
         </div>
 

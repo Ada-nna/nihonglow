@@ -16,7 +16,7 @@ const Footer = () => {
               href="/"
               className="font-serif text-2xl font-semibold tracking-tight text-[#1C1C1C]"
             >
-              Nihonglow
+              Eastglow
             </Link>
 
             <p className="mt-3 max-w-sm font-sans text-sm leading-relaxed text-[#5C5B57]">
@@ -88,13 +88,13 @@ const Footer = () => {
             aria-hidden="true"
             className="select-none text-center font-serif text-[clamp(3.25rem,13vw,10.5rem)] font-medium leading-none tracking-[-0.03em] text-[#1C1C1C]/[0.07]"
           >
-            NIHONGLOW
+            EASTGLOW
           </p>
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#DFDBD2] pt-6 text-center sm:flex-row sm:text-left">
           <p className="font-sans text-xs text-[#6B6A66]">
-            © {currentYear} Nihonglow. Sourced in Japan, delivered across
+            © {currentYear} Eastglow. Sourced in Japan, delivered across
             Nigeria.
           </p>
 

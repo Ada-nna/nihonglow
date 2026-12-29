@@ -40,7 +40,7 @@ export function AccountMenu({
       >
         <DropdownMenuLabel className="px-2 py-1.5">
           <p className="text-sm font-medium text-[#1C1C1C]">
-            {isSignedIn ? "My Account" : "Welcome to Nihonglow"}
+            {isSignedIn ? "My Account" : "Welcome to Eastglow"}
           </p>
           {isSignedIn && userEmail && (
             <p className="truncate text-xs font-normal text-[#6B6A66]">

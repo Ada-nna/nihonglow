@@ -17,7 +17,7 @@ type ShoppingListProps = {
   onMarkOrdersSourced?: (orderRefs: string[]) => Promise<void> | void;
 };
 
-const STORAGE_KEY = "nihonglow_batch01_sourcing_checks_v1";
+const STORAGE_KEY = "eastglow_batch01_sourcing_checks_v1";
 
 export function ShoppingList({
   items,
@@ -28,25 +28,19 @@ export function ShoppingList({
   const [copied, setCopied] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
-  
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) setCheckedItems(JSON.parse(saved));
-    } catch {
-      
-    }
+    } catch {}
   }, []);
 
-  
   const toggleItem = (key: string) => {
     setCheckedItems((prev) => {
       const next = { ...prev, [key]: !prev[key] };
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        
-      }
+      } catch {}
       return next;
     });
   };
@@ -55,9 +49,7 @@ export function ShoppingList({
     setCheckedItems({});
     try {
       window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      
-    }
+    } catch {}
   };
 
   const totalUnits = items.reduce((sum, i) => sum + i.totalQty, 0);
@@ -80,15 +72,13 @@ export function ShoppingList({
         .join(" ");
       return `${mark} ${item.totalQty}x ${label}`;
     });
-    const text = `Nihonglow Batch #01 Sourcing List (${sourcedUnits}/${totalUnits} units)\n\n${lines.join("\n")}`;
+    const text = `Eastglow Batch #01 Sourcing List (${sourcedUnits}/${totalUnits} units)\n\n${lines.join("\n")}`;
 
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      
-    }
+    } catch {}
   };
 
   const handleCompleteSourcing = async () => {

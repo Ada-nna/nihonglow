@@ -38,7 +38,7 @@ export function RequestsTable({
                 const product = req.product_name || "Requested item";
                 const waPhone = cleanPhone(req.whatsapp);
                 const waText = encodeURIComponent(
-                  `Hi ${name}, here's your Nihonglow quote for ${product} (${req.reference_code}): `,
+                  `Hi ${name}, here's your Eastglow quote for ${product} (${req.reference_code}): `,
                 );
                 return (
                   <tr key={req.id} className="align-top hover:bg-[#FAF9F6]/60">

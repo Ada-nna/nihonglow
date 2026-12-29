@@ -29,7 +29,7 @@ interface CartContextValue {
   clearCart: () => void;
 }
 
-const STORAGE_KEY = "nihonglow_batch01_cart_v1";
+const STORAGE_KEY = "eastglow_batch01_cart_v1";
 
 const CartContext = createContext<CartContextValue | null>(null);
 

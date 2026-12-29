@@ -77,10 +77,9 @@ export function SearchModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="border-[#E8E5DF] bg-[#FAF9F6] p-0 sm:max-w-lg overflow-hidden">
         <DialogHeader className="sr-only">
-          <DialogTitle>Search Nihonglow products</DialogTitle>
+          <DialogTitle>Search Eastglow products</DialogTitle>
         </DialogHeader>
 
-        
         <div className="flex items-center gap-3 border-b border-[#E8E5DF] bg-[#FFFFFF] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[#6B6A66]" />
           <input
@@ -106,7 +105,6 @@ export function SearchModal({
           ))}
         </div>
 
-        
         <div className="max-h-72 overflow-y-auto p-2">
           {filtered.length > 0 ? (
             filtered.map((item) => (

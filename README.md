@@ -1,10 +1,10 @@
-# Nihonglow
+# Eastglow
 
-A minimalist, trust-forward J-beauty pre-order and custom sourcing storefront built for the Nigerian market. Designed around a **Modern Apothecary** aesthetic, Nihonglow emphasizes authenticity, clear payment timing, and transparent batch logistics over unverified retail claims.
+A minimalist, trust-forward J-beauty pre-order and custom sourcing storefront built for the Nigerian market. Designed around a **Modern Apothecary** aesthetic, Eastglow emphasizes authenticity, clear payment timing, and transparent batch logistics over unverified retail claims.
 
 ## Batch-Based Pre-Order Model
 
-Unlike standard in-stock e-commerce, Nihonglow operates on scheduled procurement windows:
+Unlike standard in-stock e-commerce, Eastglow operates on scheduled procurement windows:
 
 1. **Select & Pay (or Request a Quote):** Customers pre-order items from the active batch lineup (with payment at checkout) or submit a custom product request to receive a Naira quote before paying.
 2. **Sourced in Japan:** Once the batch window closes, items are procured directly from trusted retailers in Japan. Unsourceable or out-of-stock items are eligible for a full refund.
@@ -14,14 +14,14 @@ Unlike standard in-stock e-commerce, Nihonglow operates on scheduled procurement
 
 Typography uses **Cormorant Garamond** (`--font-cormorant`) for editorial headings and **Inter** (`--font-inter`) for UI copy and pricing.
 
-| Token / Role | Value | Usage |
-| :--- | :--- | :--- |
-| Canvas Background | `#FAF9F6` | Primary page & section surfaces |
-| Stone Surface / Accent | `#EFECE6` | Image wells, pills, callouts, and footer |
-| Hairline Border | `#E8E5DF` | Section dividers, cards, and accordion rules |
-| Primary Ink | `#1C1C1C` | Headings, primary buttons, and active states |
-| Muted Ink | `#6B6A66` / `#5C5B57` | Descriptions, metadata, and secondary links |
-| Status Accent | `#3D6B4F` | Active batch indicator & added-to-bag state |
+| Token / Role           | Value                 | Usage                                        |
+| :--------------------- | :-------------------- | :------------------------------------------- |
+| Canvas Background      | `#FAF9F6`             | Primary page & section surfaces              |
+| Stone Surface / Accent | `#EFECE6`             | Image wells, pills, callouts, and footer     |
+| Hairline Border        | `#E8E5DF`             | Section dividers, cards, and accordion rules |
+| Primary Ink            | `#1C1C1C`             | Headings, primary buttons, and active states |
+| Muted Ink              | `#6B6A66` / `#5C5B57` | Descriptions, metadata, and secondary links  |
+| Status Accent          | `#3D6B4F`             | Active batch indicator & added-to-bag state  |
 
 ## Project Structure
 
@@ -52,3 +52,4 @@ Typography uses **Cormorant Garamond** (`--font-cormorant`) for editorial headin
 │   └── footer.ts                       # Footer navigation & legal links
 └── types/
     └── product.ts                      # Category and Product TypeScript types
+```

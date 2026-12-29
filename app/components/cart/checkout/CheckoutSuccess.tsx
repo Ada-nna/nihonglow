@@ -23,7 +23,7 @@ export const CheckoutSuccess = ({
   const accountNumber = process.env.NEXT_PUBLIC_ACCOUNT_NUMBER || "0123456789";
 
   const whatsappMessage = encodeURIComponent(
-    `Hi Nihonglow! I just completed a bank transfer for my pre-order.\n\nOrder Ref: ${orderRef}\nEmail: ${email}\n\nI'll attach my payment receipt right here.`,
+    `Hi Eastglow! I just completed a bank transfer for my pre-order.\n\nOrder Ref: ${orderRef}\nEmail: ${email}\n\nI'll attach my payment receipt right here.`,
   );
 
   const whatsappUrl = whatsappNumber
