@@ -16,7 +16,7 @@ export function AdminHeader({
     <header className="border-b border-[#E8E5DF] bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <div>
-          <h1 className="font-serif text-xl font-semibold">Eastglow Admin</h1>
+          <h1 className="font-serif text-xl font-semibold">Dewferry Admin</h1>
           <p className="font-sans text-xs text-[#6B6A66]">
             Batch #01 Operations · Closes Jan 10
           </p>

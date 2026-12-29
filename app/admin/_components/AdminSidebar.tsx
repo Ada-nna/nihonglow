@@ -99,7 +99,7 @@ export function AdminSidebar({
         {!isCompact && (
           <div className="min-w-0">
             <p className="truncate font-serif text-lg font-semibold text-[#1C1C1C]">
-              Eastglow
+              Dewferry
             </p>
             <p className="truncate font-sans text-[11px] text-[#6B6A66]">
               Batch #01 · {role === "partner" ? "Delivery Partner" : "Admin"}
@@ -185,7 +185,7 @@ export function AdminSidebar({
       <div className="flex items-center justify-between border-b border-[#E8E5DF] bg-white px-4 py-3 lg:hidden">
         <div>
           <p className="font-serif text-base font-semibold text-[#1C1C1C]">
-            Eastglow Admin
+            Dewferry Admin
           </p>
           <p className="font-sans text-[11px] text-[#6B6A66]">Batch #01</p>
         </div>

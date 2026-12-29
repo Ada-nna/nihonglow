@@ -17,7 +17,7 @@ type ShoppingListProps = {
   onMarkOrdersSourced?: (orderRefs: string[]) => Promise<void> | void;
 };
 
-const STORAGE_KEY = "eastglow_batch01_sourcing_checks_v1";
+const STORAGE_KEY = "dewferry_batch01_sourcing_checks_v1";
 
 export function ShoppingList({
   items,
@@ -72,7 +72,7 @@ export function ShoppingList({
         .join(" ");
       return `${mark} ${item.totalQty}x ${label}`;
     });
-    const text = `Eastglow Batch #01 Sourcing List (${sourcedUnits}/${totalUnits} units)\n\n${lines.join("\n")}`;
+    const text = `Dewferry Batch #01 Sourcing List (${sourcedUnits}/${totalUnits} units)\n\n${lines.join("\n")}`;
 
     try {
       await navigator.clipboard.writeText(text);

@@ -1,10 +1,10 @@
-# Eastglow
+# Dewferry
 
-A minimalist, trust-forward J-beauty pre-order and custom sourcing storefront built for the Nigerian market. Designed around a **Modern Apothecary** aesthetic, Eastglow emphasizes authenticity, clear payment timing, and transparent batch logistics over unverified retail claims.
+A minimalist, trust-forward J-beauty pre-order and custom sourcing storefront built for the Nigerian market. Designed around a **Modern Apothecary** aesthetic, Dewferry emphasizes authenticity, clear payment timing, and transparent batch logistics over unverified retail claims.
 
 ## Batch-Based Pre-Order Model
 
-Unlike standard in-stock e-commerce, Eastglow operates on scheduled procurement windows:
+Unlike standard in-stock e-commerce, Dewferry operates on scheduled procurement windows:
 
 1. **Select & Pay (or Request a Quote):** Customers pre-order items from the active batch lineup (with payment at checkout) or submit a custom product request to receive a Naira quote before paying.
 2. **Sourced in Japan:** Once the batch window closes, items are procured directly from trusted retailers in Japan. Unsourceable or out-of-stock items are eligible for a full refund.

@@ -31,7 +31,7 @@ const AdminLoginPage = () => {
     }
 
     if (!rememberMe && typeof window !== "undefined") {
-      window.sessionStorage.setItem("eastglow_admin_ephemeral", "1");
+      window.sessionStorage.setItem("dewferry_admin_ephemeral", "1");
     }
 
     router.push("/admin");
@@ -60,7 +60,7 @@ const AdminLoginPage = () => {
             Welcome Back!
           </h1>
           <p className="mt-1 font-sans text-xs text-[#A1A1AA]">
-            Sign in to manage Eastglow Batch #01
+            Sign in to manage Dewferry Batch #01
           </p>
         </div>
 
@@ -141,7 +141,7 @@ const AdminLoginPage = () => {
         </form>
 
         <p className="mt-5 text-center font-sans text-[11px] text-[#71717A]">
-          Restricted to Eastglow operations
+          Restricted to Dewferry operations
         </p>
       </div>
     </main>

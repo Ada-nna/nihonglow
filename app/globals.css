@@ -221,7 +221,7 @@ h4 {
   }
 }
 
-@keyframes eastglowDriftA {
+@keyframes dewferryDriftA {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -231,7 +231,7 @@ h4 {
   }
 }
 
-@keyframes eastglowDriftB {
+@keyframes dewferryDriftB {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1.05);
@@ -241,7 +241,7 @@ h4 {
   }
 }
 
-@keyframes eastglowDriftC {
+@keyframes dewferryDriftC {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -251,25 +251,25 @@ h4 {
   }
 }
 
-.eastglow-blob-a {
-  animation: eastglowDriftA 9s ease-in-out infinite;
+.dewferry-blob-a {
+  animation: dewferryDriftA 9s ease-in-out infinite;
   will-change: transform;
 }
 
-.eastglow-blob-b {
-  animation: eastglowDriftB 11s ease-in-out infinite;
+.dewferry-blob-b {
+  animation: dewferryDriftB 11s ease-in-out infinite;
   will-change: transform;
 }
 
-.eastglow-blob-c {
-  animation: eastglowDriftC 10s ease-in-out infinite;
+.dewferry-blob-c {
+  animation: dewferryDriftC 10s ease-in-out infinite;
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eastglow-blob-a,
-  .eastglow-blob-b,
-  .eastglow-blob-c {
+  .dewferry-blob-a,
+  .dewferry-blob-b,
+  .dewferry-blob-c {
     animation: none;
   }
 }

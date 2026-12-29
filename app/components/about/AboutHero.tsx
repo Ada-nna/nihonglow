@@ -14,7 +14,7 @@ export const AboutHero = () => {
 
         <p className="mt-5 max-w-2xl font-sans text-base leading-relaxed text-[#6B6A66] sm:text-lg">
           Buying Japanese skincare from Nigeria can mean guessing whether it is
-          real and what it should cost. Eastglow is a simpler way: choose,
+          real and what it should cost. Dewferry is a simpler way: choose,
           pre-order, and we buy it in Japan for you.
         </p>
       </div>

@@ -49,7 +49,7 @@ export const FounderSection = ({
               now live in Japan.
             </h2>
             <p className="mt-5 font-sans text-sm leading-relaxed text-[#4A4A48] sm:text-base">
-              I started Eastglow after friends kept asking me to bring back
+              I started Dewferry after friends kept asking me to bring back
               sunscreens and formulas they couldn&apos;t easily source or trust
               back home. Living here means I can walk straight into authorized
               shops, check batch details, and ship only what I&apos;d use on my
