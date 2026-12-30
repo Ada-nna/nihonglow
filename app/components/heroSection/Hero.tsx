@@ -9,17 +9,18 @@ const Hero = () => {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:py-24">
         <div className="z-10 flex flex-col items-start lg:col-span-6">
           <div className="mb-6 items-center gap-2 rounded-full border border-[#E8E5DF] bg-[#FFFFFF] px-3.5 py-1.5 font-sans text-xs font-medium text-[#4A4A48]">
-            <span>SOURCED IN JAPAN</span>
+            <span>J-BEAUTY & K-BEAUTY</span>
           </div>
 
           <h1 className="font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-[#1C1C1C] sm:text-5xl lg:text-6xl">
-            Japanese skincare, ordered for you.
+            {/* Japanese skincare, ordered for you. */}
+            Japanese and Korean skincare, ordered for you.
           </h1>
 
           <p className="mt-5 max-w-xl font-sans text-base leading-relaxed text-[#6B6A66] sm:text-lg">
-            No counterfeits, no guesswork. We curate dermatologist-loved
-            Japanese essentials; sunscreens, brightening serums, and barrier
-            toners, and ship them in scheduled batches straight to Nigeria.
+            No counterfeits, no guesswork. We pick Japanese and Korean
+            essentials, from sunscreens to brightening serums and hydrating
+            toners, and ship them to Nigeria in scheduled batches.
           </p>
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
@@ -43,13 +44,13 @@ const Hero = () => {
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
               <span className="font-sans text-xs font-medium text-[#4A4A48]">
-                100% Authentic JP Stock
+                100% Authentic Stock
               </span>
             </div>
             <div className="flex items-center gap-2.5">
               <Plane className="h-4 w-4 shrink-0 text-[#1C1C1C] stroke-[1.75]" />
               <span className="font-sans text-xs font-medium text-[#4A4A48]">
-                Est. Nigeria Arrival Jan 25
+                Scheduled Batch Dispatch
               </span>
             </div>
             <div className="flex items-center gap-2.5">
