@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, ImagePlus, X } from "lucide-react";
+import { ArrowRight, ImagePlus, ScanSearch, X } from "lucide-react";
 import { RequestSuccess } from "./RequestSuccess";
 import { supabase } from "@/lib/supabase";
 
@@ -30,6 +30,10 @@ const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export const RequestForm = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isIdentifying, setIsIdentifying] = useState(false);
+  const [aiMessage, setAiMessage] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const latestRequest = useRef(0);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -73,9 +77,14 @@ export const RequestForm = () => {
 
     setImageFile(file);
     setImagePreviewUrl(URL.createObjectURL(file));
+    void handleIdentifyProduct(file);
   };
 
   const handleRemoveImage = () => {
+    latestRequest.current += 1; // ignore any result still on its way
+    setIsIdentifying(false);
+    setAiMessage(null);
+    setAiError(null);
     if (imagePreviewUrl) {
       URL.revokeObjectURL(imagePreviewUrl);
     }
@@ -94,67 +103,129 @@ export const RequestForm = () => {
     setSubmitError(null);
 
     let uploadedImageUrl: string | null = null;
+    let uploadedFilePath: string | null = null;
 
-    if (imageFile) {
-      const fileExt = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
-      const filePath = `${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
+    try {
+      if (imageFile) {
+        const fileExt = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const filePath = `${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from("request-images")
-        .upload(filePath, imageFile, {
-          contentType: imageFile.type,
-          upsert: false,
-        });
+        const { error: uploadError } = await supabase.storage
+          .from("request-images")
+          .upload(filePath, imageFile, {
+            contentType: imageFile.type,
+            upsert: false,
+          });
 
-      if (uploadError) {
-        console.error("Supabase image upload error:", uploadError);
+        if (uploadError) {
+          console.error("Supabase image upload error:", uploadError);
+          setSubmitError(
+            "Could not upload your image. Please try again or submit without it.",
+          );
+          return;
+        }
+
+        uploadedFilePath = filePath;
+        const { data: publicUrlData } = supabase.storage
+          .from("request-images")
+          .getPublicUrl(filePath);
+
+        uploadedImageUrl = publicUrlData.publicUrl;
+      }
+
+      const shortCode = crypto
+        .randomUUID()
+        .replace(/-/g, "")
+        .slice(0, 8)
+        .toUpperCase();
+      const referenceCode = `NG-REQ-${shortCode}`;
+      const normalizedProductName = form.productName.trim();
+      const parsedQty = Math.min(20, Math.max(1, Number(form.quantity) || 1));
+
+      const { error } = await supabase.from("custom_requests").insert({
+        reference_code: referenceCode,
+        full_name: form.fullName.trim(),
+        email: form.email.trim().toLowerCase(),
+        whatsapp: form.whatsapp.trim() || null,
+        product_name: normalizedProductName,
+        product_url: form.productUrl.trim() || null,
+        image_url: uploadedImageUrl,
+        quantity: parsedQty,
+        notes: form.notes.trim() || null,
+        status: "Quote Review (Pending Stock Check)",
+      });
+
+      if (error) {
+        console.error("Supabase request insert error:", error);
+        if (uploadedFilePath) {
+          await supabase.storage
+            .from("request-images")
+            .remove([uploadedFilePath]);
+        }
         setSubmitError(
-          "Could not upload your image. Please try again or submit without it.",
+          "Could not submit your request right now. Please try again.",
         );
-        setIsSubmitting(false);
         return;
       }
 
-      const { data: publicUrlData } = supabase.storage
-        .from("request-images")
-        .getPublicUrl(filePath);
-
-      uploadedImageUrl = publicUrlData.publicUrl;
-    }
-
-    const referenceCode = `NG-REQ-${Math.floor(100000 + Math.random() * 900000)}`;
-    const normalizedProductName = form.productName.trim();
-    const parsedQty = Math.min(20, Math.max(1, Number(form.quantity) || 1));
-
-    const { error } = await supabase.from("custom_requests").insert({
-      reference_code: referenceCode,
-      full_name: form.fullName.trim(),
-      email: form.email.trim().toLowerCase(),
-      whatsapp: form.whatsapp.trim() || null,
-      product_name: normalizedProductName,
-      product_url: form.productUrl.trim() || null,
-      image_url: uploadedImageUrl,
-      quantity: parsedQty,
-      notes: form.notes.trim() || null,
-      status: "Quote Review (Pending Stock Check)",
-    });
-
-    if (error) {
-      console.error("Supabase request insert error:", error);
-      setSubmitError(
-        "Could not submit your request right now. Please try again.",
-      );
+      setSubmitted({
+        referenceCode,
+        productName: normalizedProductName,
+      });
+      setAiMessage(null);
+      setForm(INITIAL_STATE);
+      handleRemoveImage();
+    } finally {
       setIsSubmitting(false);
-      return;
     }
+  };
 
-    setSubmitted({
-      referenceCode,
-      productName: normalizedProductName,
-    });
-    setForm(INITIAL_STATE);
-    handleRemoveImage();
-    setIsSubmitting(false);
+  const handleIdentifyProduct = async (file: File | null = imageFile) => {
+    const link = form.productUrl.trim();
+    if (!file && !link) return;
+
+    const requestId = ++latestRequest.current;
+    setIsIdentifying(true);
+    setAiError(null);
+    setAiMessage(null);
+
+    try {
+      const payload = new FormData();
+      if (file) payload.append("image", file);
+      if (link) payload.append("productUrl", link);
+
+      const res = await fetch("/api/identify-product", {
+        method: "POST",
+        body: payload,
+      });
+      const data = await res.json();
+      if (requestId !== latestRequest.current) return;
+
+      if (!res.ok) {
+        throw new Error(data.error || "Could not identify product.");
+      }
+
+      // Never overwrite something the customer already typed
+      setForm((prev) => ({
+        ...prev,
+        productName: prev.productName.trim()
+          ? prev.productName
+          : data.productName || "",
+        notes: prev.notes.trim() ? prev.notes : data.notes || "",
+      }));
+      setAiMessage(
+        data.productName
+          ? "Done. Please check the product name below."
+          : "We couldn't read the product name. Please type it below.",
+      );
+    } catch (err) {
+      if (requestId !== latestRequest.current) return;
+      setAiError(
+        err instanceof Error ? err.message : "Could not auto-fill right now.",
+      );
+    } finally {
+      if (requestId === latestRequest.current) setIsIdentifying(false);
+    }
   };
 
   return (
@@ -168,95 +239,18 @@ export const RequestForm = () => {
           />
         ) : (
           <form onSubmit={handleSubmitRequest} className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
+            <div className="space-y-3 rounded-2xl border border-[#E8E5DF] bg-[#FAF9F6] p-4">
+              <div className="flex items-center justify-between gap-2">
                 <label
-                  htmlFor="req-name"
-                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
+                  htmlFor="req-image"
+                  className="font-sans text-xs font-medium text-[#1C1C1C]"
                 >
-                  Full Name *
+                  Start here: add a screenshot or photo
                 </label>
-                <input
-                  id="req-name"
-                  type="text"
-                  required
-                  value={form.fullName}
-                  onChange={(e) =>
-                    setForm({ ...form, fullName: e.target.value })
-                  }
-                  placeholder="Amaka Obi"
-                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
-                />
+                <span className="font-sans text-[11px] text-[#6B6A66]">
+                  Optional · AI reads it for you
+                </span>
               </div>
-
-              <div>
-                <label
-                  htmlFor="req-email"
-                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
-                >
-                  Email Address *
-                </label>
-                <input
-                  id="req-email"
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="amaka@example.com"
-                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="req-product"
-                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
-                >
-                  Product Name &amp; Size *
-                </label>
-                <input
-                  id="req-product"
-                  type="text"
-                  required
-                  value={form.productName}
-                  onChange={(e) =>
-                    setForm({ ...form, productName: e.target.value })
-                  }
-                  placeholder="e.g., Skin Aqua UV Super Moisture Gel 110g"
-                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="req-qty"
-                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
-                >
-                  Quantity
-                </label>
-                <input
-                  id="req-qty"
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={form.quantity}
-                  onChange={(e) =>
-                    setForm({ ...form, quantity: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] focus:border-[#1C1C1C] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="req-image"
-                className="block font-sans text-xs font-medium text-[#1C1C1C]"
-              >
-                Product Screenshot or Photo (optional)
-              </label>
 
               <input
                 ref={fileInputRef}
@@ -310,15 +304,13 @@ export const RequestForm = () => {
                   </span>
                 </label>
               )}
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
+              <div className="pt-1">
                 <label
                   htmlFor="req-url"
                   className="block font-sans text-xs font-medium text-[#1C1C1C]"
                 >
-                  Product Link (optional)
+                  Or paste a product link
                 </label>
                 <input
                   id="req-url"
@@ -332,22 +324,69 @@ export const RequestForm = () => {
                 />
               </div>
 
-              <div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p
+                  aria-live="polite"
+                  className={`font-sans text-xs ${aiError ? "text-[#8F3526]" : "text-[#6B6A66]"}`}
+                >
+                  {isIdentifying
+                    ? "Reading your product..."
+                    : (aiError ??
+                      aiMessage ??
+                      "No screenshot? Just type the name below.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleIdentifyProduct()}
+                  disabled={
+                    isIdentifying || (!imageFile && !form.productUrl.trim())
+                  }
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#1C1C1C] bg-[#FFFFFF] px-3.5 py-1.5 font-sans text-xs font-medium text-[#1C1C1C] transition-colors hover:bg-[#EFECE6] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <ScanSearch className="h-3.5 w-3.5 text-[#3D6B4F]" />
+                  {isIdentifying ? "Reading..." : "Auto-fill with AI"}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-2">
                 <label
-                  htmlFor="req-whatsapp"
+                  htmlFor="req-product"
                   className="block font-sans text-xs font-medium text-[#1C1C1C]"
                 >
-                  WhatsApp (optional)
+                  Product Name &amp; Size *
                 </label>
                 <input
-                  id="req-whatsapp"
-                  type="tel"
-                  value={form.whatsapp}
+                  id="req-product"
+                  type="text"
+                  required
+                  value={form.productName}
                   onChange={(e) =>
-                    setForm({ ...form, whatsapp: e.target.value })
+                    setForm({ ...form, productName: e.target.value })
                   }
-                  placeholder="+234 800 000 0000"
+                  placeholder="e.g., Skin Aqua UV Super Moisture Gel 110g"
                   className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="req-qty"
+                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
+                >
+                  Quantity
+                </label>
+                <input
+                  id="req-qty"
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={form.quantity}
+                  onChange={(e) =>
+                    setForm({ ...form, quantity: e.target.value })
+                  }
+                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] focus:border-[#1C1C1C] focus:outline-none"
                 />
               </div>
             </div>
@@ -367,6 +406,69 @@ export const RequestForm = () => {
                 placeholder="Refill pouch preferred, delivering to Abuja."
                 className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
               />
+            </div>
+
+            <p className="border-t border-[#E8E5DF] pt-5 font-sans text-xs font-semibold text-[#1C1C1C]">
+              Where should we send your quote?
+            </p>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="req-name"
+                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
+                >
+                  Full Name *
+                </label>
+                <input
+                  id="req-name"
+                  type="text"
+                  required
+                  value={form.fullName}
+                  onChange={(e) =>
+                    setForm({ ...form, fullName: e.target.value })
+                  }
+                  placeholder="Amaka Obi"
+                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="req-email"
+                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
+                >
+                  Email Address *
+                </label>
+                <input
+                  id="req-email"
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="amaka@example.com"
+                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="req-whatsapp"
+                  className="block font-sans text-xs font-medium text-[#1C1C1C]"
+                >
+                  WhatsApp (optional)
+                </label>
+                <input
+                  id="req-whatsapp"
+                  type="tel"
+                  value={form.whatsapp}
+                  onChange={(e) =>
+                    setForm({ ...form, whatsapp: e.target.value })
+                  }
+                  placeholder="+234 800 000 0000"
+                  className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
+                />
+              </div>
             </div>
 
             {submitError && (
