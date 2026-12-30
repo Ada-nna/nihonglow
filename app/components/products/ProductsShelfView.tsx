@@ -45,13 +45,21 @@ export const ProductsShelfView = () => {
     return CATEGORY_QUERY_MAP[raw] ?? "All";
   }, [searchParams]);
 
+  const urlBrand = useMemo(() => {
+    return searchParams.get("brand")?.trim() ?? "";
+  }, [searchParams]);
+
   const [activeCategory, setActiveCategory] = useState<Category>(urlCategory);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(urlBrand || "");
   const [addedId, setAddedId] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveCategory(urlCategory);
   }, [urlCategory]);
+
+  useEffect(() => {
+    setQuery(urlBrand);
+  }, [urlBrand]);
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -8,6 +8,7 @@ import { OrdersTable } from "./_components/OrdersTable";
 import { RequestsTable } from "./_components/RequestsTable";
 import { ShoppingList } from "./_components/ShoppingList";
 import { ProductsTable } from "./_components/ProductsTable";
+import { BundlesManager } from "./_components/BundlesManager";
 import type {
   OrderRow,
   RequestRow,
@@ -292,6 +293,8 @@ const AdminDashboardPage = () => {
           {activeTab === "products" && (
             <ProductsTable products={products} onRefresh={fetchData} />
           )}
+
+          {activeTab === "bundles" && <BundlesManager />}
         </main>
       </div>
     </div>

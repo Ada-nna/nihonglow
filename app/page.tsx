@@ -7,6 +7,8 @@ import FeaturedProducts from "./components/featured-products/FeaturedProducts";
 import FaqSection from "./components/faq/FaqSection";
 import { useCatalog } from "./components/CatalogProvider";
 import { BlurBackgroundLoader } from "./components/loading/BlurBackgroundLoader";
+import BrandsWeCarry from "./components/brands/BrandsWeCarry";
+import { RoutineBundles } from "./components/bundles/RoutineBundles";
 
 const Page = () => {
   const { products, isLoading } = useCatalog();
@@ -20,7 +22,9 @@ const Page = () => {
       <main>
         <Hero />
         <HowItWorks />
+        <BrandsWeCarry />
         <FeaturedProducts />
+        {/* <RoutineBundles /> */}
         <FaqSection />
       </main>
     </div>

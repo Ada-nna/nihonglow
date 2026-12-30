@@ -7,6 +7,7 @@ import {
   MessageSquare,
   ShoppingBag,
   Sparkles,
+  Layers,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
@@ -19,7 +20,8 @@ export type AdminView =
   | "orders"
   | "requests"
   | "list"
-  | "products";
+  | "products"
+  | "bundles";
 
 type AdminSidebarProps = {
   activeView: AdminView;
@@ -30,6 +32,7 @@ type AdminSidebarProps = {
     openRequests: number;
     shoppingUnits: number;
     products: number;
+    bundles?: number;
   };
   adminEmail?: string | null;
   role?: "admin" | "partner";
@@ -86,6 +89,13 @@ export function AdminSidebar({
       label: "Products",
       icon: Sparkles,
       badge: counts.products,
+      partnerVisible: false,
+    },
+    {
+      id: "bundles",
+      label: "Bundles",
+      icon: Layers,
+      badge: counts.bundles,
       partnerVisible: false,
     },
   ];
