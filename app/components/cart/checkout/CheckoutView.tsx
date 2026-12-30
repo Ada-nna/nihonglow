@@ -25,21 +25,17 @@ export const CheckoutView = () => {
 
     const referenceCode = `NG-B01-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    const deliveryLocation = [formData.city, formData.state]
-      .filter(Boolean)
-      .join(", ");
-
     const { error } = await supabase.from("orders").insert({
       reference_code: referenceCode,
-      batch_number: "Batch #01",
+      batch_name: "Batch #01",
       full_name: formData.fullName,
       email: formData.email,
-      whatsapp: formData.phone,
-      delivery_city: deliveryLocation,
-      delivery_address: formData.address,
-      notes: formData.notes
-        ? `[${formData.paymentMethod}] ${formData.notes}`
-        : `[${formData.paymentMethod}]`,
+      phone: formData.phone,
+      state: formData.state,
+      city: formData.city,
+      address: formData.address,
+      payment_method: formData.paymentMethod,
+      notes: formData.notes || null,
       items: items.map(({ product, quantity }) => ({
         id: product.id,
         brand: product.brand,
