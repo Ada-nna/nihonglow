@@ -1,21 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { NIGERIAN_STATES } from "@/data/states";
 import { ArrowRight, Landmark, CreditCard } from "lucide-react";
-
-const NIGERIAN_STATES = [
-  "Lagos",
-  "Abuja (FCT)",
-  "Rivers",
-  "Oyo",
-  "Ogun",
-  "Enugu",
-  "Kano",
-  "Kaduna",
-  "Delta",
-  "Anambra",
-  "Other",
-];
+import { checkEmail, toWhatsApp } from "@/lib/validation";
 
 export interface CheckoutFormData {
   fullName: string;
@@ -50,15 +38,44 @@ export const CheckoutForm = ({
     paymentMethod: "transfer",
   });
 
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+
+  const validateContact = (nextEmail: string, nextPhone: string) => {
+    const normalizedEmail = nextEmail.trim().toLowerCase();
+    const emailIssue = checkEmail(normalizedEmail);
+
+    const normalizedPhone = toWhatsApp(nextPhone);
+    const phoneIssue = normalizedPhone
+      ? null
+      : "Enter a valid Nigerian WhatsApp/phone number (e.g., +234 800 000 0000 or 0800...).";
+
+    setEmailError(emailIssue);
+    setPhoneError(phoneIssue);
+
+    return {
+      isValid: !emailIssue && !phoneIssue,
+      normalizedEmail,
+      normalizedPhone,
+    };
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
 
+    const { isValid, normalizedEmail, normalizedPhone } = validateContact(
+      form.email,
+      form.phone,
+    );
+
+    if (!isValid || !normalizedPhone) return;
+
     onSubmitOrder({
       ...form,
       fullName: form.fullName.trim(),
-      email: form.email.trim().toLowerCase(),
-      phone: form.phone.trim(),
+      email: normalizedEmail,
+      phone: normalizedPhone,
       city: form.city.trim(),
       address: form.address.trim(),
       notes: form.notes.trim(),
@@ -68,6 +85,7 @@ export const CheckoutForm = ({
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="space-y-8 rounded-3xl border border-[#E8E5DF] bg-[#FFFFFF] p-6 sm:p-8"
     >
       <div>
@@ -105,10 +123,24 @@ export const CheckoutForm = ({
               type="email"
               required
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => {
+                const value = e.target.value;
+                setForm({ ...form, email: value });
+                if (emailError)
+                  setEmailError(checkEmail(value.trim().toLowerCase()));
+              }}
+              onBlur={() =>
+                setEmailError(checkEmail(form.email.trim().toLowerCase()))
+              }
               placeholder="amaka@example.com"
+              aria-invalid={Boolean(emailError)}
               className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
             />
+            {emailError && (
+              <p className="mt-1.5 font-sans text-xs text-[#8F3526]">
+                {emailError}
+              </p>
+            )}
           </div>
 
           <div>
@@ -123,10 +155,33 @@ export const CheckoutForm = ({
               type="tel"
               required
               value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              onChange={(e) => {
+                const value = e.target.value;
+                setForm({ ...form, phone: value });
+                if (phoneError) {
+                  setPhoneError(
+                    toWhatsApp(value)
+                      ? null
+                      : "Enter a valid Nigerian WhatsApp/phone number.",
+                  );
+                }
+              }}
+              onBlur={() =>
+                setPhoneError(
+                  toWhatsApp(form.phone)
+                    ? null
+                    : "Enter a valid Nigerian WhatsApp/phone number.",
+                )
+              }
               placeholder="+234 800 000 0000"
+              aria-invalid={Boolean(phoneError)}
               className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
             />
+            {phoneError && (
+              <p className="mt-1.5 font-sans text-xs text-[#8F3526]">
+                {phoneError}
+              </p>
+            )}
           </div>
         </div>
       </div>

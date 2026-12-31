@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, ImagePlus, ScanSearch, X } from "lucide-react";
 import { RequestSuccess } from "./RequestSuccess";
 import { supabase } from "@/lib/supabase";
+import { toWhatsApp, checkEmail } from "@/lib/validation";
 
 export interface RequestFormState {
   fullName: string;
@@ -81,7 +82,7 @@ export const RequestForm = () => {
   };
 
   const handleRemoveImage = () => {
-    latestRequest.current += 1; // ignore any result still on its way
+    latestRequest.current += 1;
     setIsIdentifying(false);
     setAiMessage(null);
     setAiError(null);
@@ -98,6 +99,19 @@ export const RequestForm = () => {
   const handleSubmitRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    const email = form.email.trim().toLowerCase();
+    const emailError = checkEmail(email);
+    if (emailError) {
+      setSubmitError(emailError);
+      return;
+    }
+
+    const whatsapp = toWhatsApp(form.whatsapp);
+    if (!whatsapp) {
+      setSubmitError("Enter a Nigerian WhatsApp number, e.g. 0803 123 4567.");
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -145,8 +159,8 @@ export const RequestForm = () => {
       const { error } = await supabase.from("custom_requests").insert({
         reference_code: referenceCode,
         full_name: form.fullName.trim(),
-        email: form.email.trim().toLowerCase(),
-        whatsapp: form.whatsapp.trim() || null,
+        email,
+        whatsapp,
         product_name: normalizedProductName,
         product_url: form.productUrl.trim() || null,
         image_url: uploadedImageUrl,
@@ -205,7 +219,6 @@ export const RequestForm = () => {
         throw new Error(data.error || "Could not identify product.");
       }
 
-      // Never overwrite something the customer already typed
       setForm((prev) => ({
         ...prev,
         productName: prev.productName.trim()
@@ -428,7 +441,7 @@ export const RequestForm = () => {
                   onChange={(e) =>
                     setForm({ ...form, fullName: e.target.value })
                   }
-                  placeholder="Amaka Obi"
+                  placeholder="Amanda James"
                   className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
                 />
               </div>
@@ -446,7 +459,7 @@ export const RequestForm = () => {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="amaka@example.com"
+                  placeholder="amanda@example.com"
                   className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
                 />
               </div>
@@ -456,18 +469,22 @@ export const RequestForm = () => {
                   htmlFor="req-whatsapp"
                   className="block font-sans text-xs font-medium text-[#1C1C1C]"
                 >
-                  WhatsApp (optional)
+                  WhatsApp Number *
                 </label>
                 <input
                   id="req-whatsapp"
                   type="tel"
+                  required
                   value={form.whatsapp}
                   onChange={(e) =>
                     setForm({ ...form, whatsapp: e.target.value })
                   }
-                  placeholder="+234 800 000 0000"
+                  placeholder="0803 123 4567"
                   className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
                 />
+                <p className="mt-1 font-sans text-[11px] text-[#6B6A66]">
+                  We&apos;ll only use this for your quote and order updates.
+                </p>
               </div>
             </div>
 
