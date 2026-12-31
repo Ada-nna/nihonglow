@@ -60,7 +60,7 @@ const AdminLoginPage = () => {
             Welcome Back!
           </h1>
           <p className="mt-1 font-sans text-xs text-[#A1A1AA]">
-            Sign in to manage Dewferry Batch #01
+            Sign in to manage Dewferry
           </p>
         </div>
 
@@ -73,7 +73,7 @@ const AdminLoginPage = () => {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="email"
+              placeholder="Email"
               aria-label="Email"
               className="h-11 w-full rounded-xl border border-white/10 bg-[#0D0D0F] pl-10 pr-3.5 font-sans text-sm text-white placeholder-[#71717A] outline-none transition-colors focus:border-white/30"
             />

@@ -5,16 +5,26 @@ import { Check, CheckCircle2, ClipboardCopy, ExternalLink } from "lucide-react";
 import { formatNgn } from "@/data/products";
 import { cleanPhone, ORDER_STATUSES, type OrderRow } from "./types";
 
+// Accept either set of column names
+type AdminOrder = OrderRow & {
+  whatsapp?: string | null;
+  delivery_city?: string | null;
+  delivery_address?: string | null;
+};
+
 type OrdersTableProps = {
-  orders: OrderRow[];
+  orders: AdminOrder[];
   onUpdateStatus: (id: string, status: string) => void;
 };
 
-function formatLocation(order: OrderRow): string {
-  return [order.city, order.state].filter(Boolean).join(", ");
+function formatLocation(order: AdminOrder): string {
+  return (
+    order.delivery_city ||
+    [order.city, order.state].filter(Boolean).join(", ")
+  );
 }
 
-function buildWhatsAppMessage(order: OrderRow): string {
+function buildWhatsAppMessage(order: AdminOrder): string {
   const firstName = order.full_name.split(" ")[0] || order.full_name;
   const total = formatNgn(order.subtotal_ngn);
   const location = formatLocation(order) || "your city";
@@ -38,7 +48,7 @@ function buildWhatsAppMessage(order: OrderRow): string {
 export function OrdersTable({ orders, onUpdateStatus }: OrdersTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleCopyDispatch = async (order: OrderRow) => {
+  const handleCopyDispatch = async (order: AdminOrder) => {
     const location = formatLocation(order) || "Not provided";
     const itemsSummary = (order.items || [])
       .map((i) => `- ${i.quantity}x ${i.brand ? `${i.brand} ` : ""}${i.name}`)
@@ -47,9 +57,9 @@ export function OrdersTable({ orders, onUpdateStatus }: OrdersTableProps) {
     const text = [
       `DEWFERRY DISPATCH (${order.reference_code})`,
       `Recipient: ${order.full_name}`,
-      `Phone: ${order.phone || "Not provided"}`,
+      `Phone: ${order.whatsapp || order.phone || "Not provided"}`,
       `Location: ${location}`,
-      `Address: ${order.address || "Not provided"}`,
+      `Address: ${order.delivery_address || order.address || "Not provided"}`,
       order.notes ? `Notes: ${order.notes}` : null,
       `Items:\n${itemsSummary}`,
     ]
@@ -84,7 +94,7 @@ export function OrdersTable({ orders, onUpdateStatus }: OrdersTableProps) {
           </thead>
           <tbody className="divide-y divide-[#E8E5DF]">
             {orders.map((order) => {
-              const digits = (order.phone ?? "").replace(/\D/g, "");
+              const digits = (order.whatsapp || order.phone || "").replace(/\D/g, "");
               const waPhone = digits.startsWith("0")
                 ? `234${digits.slice(1)}`
                 : digits;
@@ -123,9 +133,9 @@ export function OrdersTable({ orders, onUpdateStatus }: OrdersTableProps) {
                       {order.full_name}
                     </p>
                     <p className="text-[#6B6A66]">{order.email}</p>
-                    {order.phone && (
+                    {(order.whatsapp || order.phone) && (
                       <p className="mt-0.5 font-medium text-[#4A4A48] tabular-nums">
-                        {order.phone}
+                        {order.whatsapp || order.phone}
                       </p>
                     )}
                   </td>
@@ -135,7 +145,7 @@ export function OrdersTable({ orders, onUpdateStatus }: OrdersTableProps) {
                       {location || "—"}
                     </p>
                     <p className="mt-0.5 leading-relaxed text-[#6B6A66]">
-                      {order.address || "No street address"}
+                      {order.delivery_address || order.address || "No street address"}
                     </p>
                   </td>
 

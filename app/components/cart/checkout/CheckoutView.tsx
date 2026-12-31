@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { CheckoutForm, CheckoutFormData } from "./CheckoutForm";
 import { CheckoutSummary } from "./CheckoutSummary";
 import { CheckoutSuccess } from "./CheckoutSuccess";
+import { toWhatsApp, checkEmail } from "@/lib/validation";
 
 export const CheckoutView = () => {
   const { items, totalItems, subtotalNgn, clearCart } = useCart();
@@ -23,7 +24,7 @@ export const CheckoutView = () => {
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const referenceCode = `NG-B01-${Math.floor(100000 + Math.random() * 900000)}`;
+    const referenceCode = `NG-B01-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
     const { error } = await supabase.from("orders").insert({
       reference_code: referenceCode,

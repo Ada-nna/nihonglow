@@ -85,7 +85,7 @@ const AdminDashboardPage = () => {
         data: { session },
       } = await supabase.auth.getSession();
 
-      if (!session) {
+      if (session?.user.app_metadata?.role !== "admin") {
         router.replace("/admin/login");
         return;
       }

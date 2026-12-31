@@ -162,7 +162,7 @@ export const CheckoutForm = ({
                   setPhoneError(
                     toWhatsApp(value)
                       ? null
-                      : "Enter a valid Nigerian WhatsApp/phone number.",
+                      : "Enter a valid Nigerian number, e.g. 0803 123 4567.",
                   );
                 }
               }}
@@ -170,10 +170,10 @@ export const CheckoutForm = ({
                 setPhoneError(
                   toWhatsApp(form.phone)
                     ? null
-                    : "Enter a valid Nigerian WhatsApp/phone number.",
+                    : "Enter a valid Nigerian number, e.g. 0803 123 4567.",
                 )
               }
-              placeholder="+234 800 000 0000"
+              placeholder="0803 123 4567"
               aria-invalid={Boolean(phoneError)}
               className="mt-1.5 w-full rounded-xl border border-[#E8E5DF] bg-[#FAF9F6] px-3.5 py-2.5 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
             />

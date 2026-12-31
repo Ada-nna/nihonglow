@@ -1,9 +1,14 @@
 export function toWhatsApp(raw: string): string | null {
-  if (!/^\+?[\d\s()-]+$/.test(raw.trim())) return null;
+  const cleaned = raw.replace(
+    /[\s().\-\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,
+    "",
+  );
+  if (!/^\+?\d+$/.test(cleaned)) return null;
 
-  let d = raw.replace(/\D/g, "");
+  let d = cleaned.replace("+", "");
   if (d.startsWith("00")) d = d.slice(2);
   else if (d.startsWith("0")) d = "234" + d.slice(1);
+  else if (/^[789][01]\d{8}$/.test(d)) d = "234" + d;
   d = d.replace(/^2340/, "234");
 
   return /^234[789][01]\d{8}$/.test(d) ? "+" + d : null;

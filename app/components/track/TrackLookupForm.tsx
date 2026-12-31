@@ -30,13 +30,12 @@ export const TrackLookupForm = () => {
     setSearchedRef(ref);
     setLookupError(null);
 
-    const { data: orderData, error: orderError } = await supabase
-      .from("orders")
-      .select(
-        "reference_code, batch_name, status, subtotal_ngn, items, created_at, payment_method",
-      )
-      .eq("reference_code", ref)
-      .maybeSingle();
+    const lookup = { p_reference: ref };
+
+    const { data: orderData, error: orderError } = await supabase.rpc(
+      "track_order",
+      lookup,
+    );
 
     if (orderError) {
       console.error("Order lookup error:", orderError);
@@ -60,19 +59,16 @@ export const TrackLookupForm = () => {
         stage: orderData.status,
         note: `Pre-order of ${itemCount} item(s) totaling ₦${Number(
           orderData.subtotal_ngn,
-        ).toLocaleString()} via ${
-          orderData.payment_method === "transfer" ? "Bank Transfer" : "Paystack"
-        }. Placed on ${new Date(orderData.created_at).toLocaleDateString()}.`,
+        ).toLocaleString()}. Placed on ${new Date(orderData.created_at).toLocaleDateString()}.`,
       });
       setIsSearching(false);
       return;
     }
 
-    const { data: reqData, error: reqError } = await supabase
-      .from("custom_requests")
-      .select("reference_code, product_name, quantity, status, created_at")
-      .eq("reference_code", ref)
-      .maybeSingle();
+    const { data: reqData, error: reqError } = await supabase.rpc(
+      "track_request",
+      lookup,
+    );
 
     if (reqError) {
       console.error("Custom request lookup error:", reqError);
@@ -112,7 +108,7 @@ export const TrackLookupForm = () => {
             required
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="e.g., NG-B01-482910 or NG-REQ-123456"
+            placeholder="e.g., NG-B01-7F3A9C2E"
             className="w-full rounded-full border border-[#E8E5DF] bg-[#FFFFFF] py-3 pl-11 pr-4 font-sans text-sm text-[#1C1C1C] placeholder:text-[#8E8D88] focus:border-[#1C1C1C] focus:outline-none"
           />
         </div>
@@ -124,26 +120,6 @@ export const TrackLookupForm = () => {
           {isSearching ? "Checking..." : "Check Status"}
         </button>
       </form>
-
-      {notFound && (
-        <div className="mt-5 rounded-2xl border border-[#E8E5DF] bg-[#EFECE6] p-5 text-left">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#6B6A66]" />
-            <div>
-              <p className="font-serif text-lg font-semibold text-[#1C1C1C]">
-                Reference not found
-              </p>
-              <p className="mt-1 font-sans text-xs leading-relaxed text-[#4A4A48]">
-                We couldn&apos;t find an order or custom request matching{" "}
-                <strong className="text-[#1C1C1C]">
-                  {reference.trim().toUpperCase()}
-                </strong>
-                . Double-check the code and try again.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {lookupError && (
         <div

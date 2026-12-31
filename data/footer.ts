@@ -27,6 +27,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Track Order", href: "/track" },
       { label: "FAQs", href: "/#faq" },
       { label: "About Us", href: "/about" },
+      { label: "Contact Us", href: "/contact" },
     ],
   },
   {
@@ -34,8 +35,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Instagram", href: "https://instagram.com" },
       { label: "TikTok", href: "https://tiktok.com" },
-      { label: "WhatsApp", href: "https://wa.me/" },
-      { label: "hello@dewferry.com", href: "mailto:hello@dewferry.com" },
+      { label: "WhatsApp", href: "https://wa.me/2348104041508" },
+      { label: "cynnieokafor@gmail.com", href: "mailto:cynnieokafor@gmail.com" },
     ],
   },
 ];
