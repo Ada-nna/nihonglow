@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
@@ -8,7 +9,7 @@ import { StorefrontShell } from "./components/StorefrontShell";
 
 const SITE_URL = "https://dewferry.com";
 const DESCRIPTION =
-  "Japanese and Korean skincare, sourced in Japan for Nigeria. Take the 4-question skin quiz and join the waitlist.";
+  "Japanese and Korean skincare, sourced in Japan for Nigeria. Take the 5-question skin quiz and join the waitlist.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -62,7 +63,10 @@ export default function RootLayout({
         <CatalogProvider>
           <CartProvider>
             <ScrollToTop />
-            <StorefrontShell>{children}</StorefrontShell>
+            <StorefrontShell>
+              {children}
+              <Analytics />
+            </StorefrontShell>
           </CartProvider>
         </CatalogProvider>
       </body>
