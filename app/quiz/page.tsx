@@ -1,6 +1,9 @@
 import { SkinQuiz } from "../components/quiz/SkinQuiz";
 
-export const metadata = { title: "Find your routine | Dewferry" };
+export const metadata = {
+  title: "Find your routine",
+  alternates: { canonical: "/quiz" },
+};
 
 export default function QuizPage() {
   return (

@@ -6,6 +6,35 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import { CatalogProvider } from "./components/CatalogProvider";
 import { StorefrontShell } from "./components/StorefrontShell";
 
+const SITE_URL = "https://dewferry.com";
+const DESCRIPTION =
+  "Japanese and Korean skincare, sourced in Japan for Nigeria. Take the 4-question skin quiz and join the waitlist.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Dewferry | J-Beauty & K-Beauty for Nigeria",
+    template: "%s | Dewferry",
+  },
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "en_NG",
+    siteName: "Dewferry",
+    title: "Dewferry | J-Beauty & K-Beauty for Nigeria",
+    description: DESCRIPTION,
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Dewferry skincare",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
+};
+
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
@@ -17,17 +46,9 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Dewferry | Authentic Japanese Skincare",
-  description:
-    "Pre-order curated Japanese skincare or request custom sourcing directly from Japan to Nigeria.",
-};
-
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"

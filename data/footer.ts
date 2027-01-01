@@ -33,8 +33,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Connect",
     links: [
-      { label: "Instagram", href: "https://instagram.com" },
-      { label: "TikTok", href: "https://tiktok.com" },
+      { label: "Instagram", href: "https://instagram.com/shopdewferry" },
+      { label: "TikTok", href: "https://tiktok.com/dewferry" },
       { label: "WhatsApp", href: "https://wa.me/2348104041508" },
       { label: "cynnieokafor@gmail.com", href: "mailto:cynnieokafor@gmail.com" },
     ],
