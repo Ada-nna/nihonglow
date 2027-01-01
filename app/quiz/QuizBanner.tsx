@@ -24,7 +24,7 @@ export function QuizBanner() {
       </p>
       <Link
         href="/quiz"
-        className="mt-6 inline-block rounded-lg bg-[#1C1C1C] px-5 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90"
+        className="mt-6 inline-block rounded-full bg-[#1C1C1C] px-5 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90"
       >
         Take the skin quiz
       </Link>
