@@ -113,7 +113,7 @@ export function AccountMenu() {
                   className={`${ITEM_CLASS} font-medium text-[#1C1C1C]`}
                 >
                   <LogIn className="h-4 w-4" />
-                  <span>Sign In / Create Account</span>
+                  <span>Sign In</span>
                 </Link>
               }
             />
