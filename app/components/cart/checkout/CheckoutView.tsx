@@ -26,6 +26,8 @@ export const CheckoutView = () => {
 
     const referenceCode = `NG-B01-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
+    const { data: { session } } = await supabase.auth.getSession();
+
     const { error } = await supabase.from("orders").insert({
       reference_code: referenceCode,
       batch_name: "Batch #01",
@@ -46,6 +48,7 @@ export const CheckoutView = () => {
         quantity,
       })),
       subtotal_ngn: subtotalNgn,
+      user_id: session?.user.id ?? null,
       status: "Awaiting Payment Confirmation",
     });
 

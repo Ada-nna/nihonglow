@@ -8,9 +8,10 @@ import { CartDrawer } from "./cart/CartDrawer";
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin");
+  const isChromeFree =
+    pathname?.startsWith("/admin") || pathname?.startsWith("/auth");
 
-  if (isAdmin) {
+  if (isChromeFree) {
     return <main className="flex-1">{children}</main>;
   }
 

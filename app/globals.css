@@ -273,3 +273,21 @@ h4 {
     animation: none;
   }
 }
+
+@keyframes dot-cycle {
+  0%,
+  40%,
+  100% {
+    width: 0.25rem;
+    background-color: rgb(28 28 28 / 0.3);
+  }
+  7%,
+  33% {
+    width: 1rem;
+    background-color: #1c1c1c;
+  }
+}
+
+.animate-dot-cycle {
+  animation: dot-cycle 3.6s ease-in-out infinite;
+}
