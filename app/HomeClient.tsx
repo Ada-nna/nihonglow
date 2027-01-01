@@ -10,6 +10,7 @@ import { BlurBackgroundLoader } from "./components/loading/BlurBackgroundLoader"
 import BrandsWeCarry from "./components/brands/BrandsWeCarry";
 import { RoutineBundles } from "./components/bundles/RoutineBundles";
 import { QuizBanner } from "./quiz/QuizBanner";
+import { WaitlistPrompt } from "./components/waitlist/WaitlistPrompt";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -22,6 +23,7 @@ const HomeClient = () => {
 
   return (
     <div>
+      <WaitlistPrompt />
       <main>
         <Hero />
         <HowItWorks />

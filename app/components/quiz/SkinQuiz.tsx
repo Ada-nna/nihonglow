@@ -350,7 +350,7 @@ export function SkinQuiz() {
               {error}
             </p>
           )}
-          <button type="submit" disabled={saving} className={button}>
+          <button type="submit" disabled={saving} className={`rounded-lg bg-[#1C1C1C] px-4 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90 disabled:opacity-40`}>
             {saving ? "Saving..." : "Join the waitlist"}
           </button>
         </form>
