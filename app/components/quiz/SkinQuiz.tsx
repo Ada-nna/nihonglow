@@ -40,16 +40,30 @@ export function SkinQuiz() {
 
   function choose(label: string) {
     setError(null);
+
     if (!question.multi) {
-      if (question.key === "goalFocus") {
-        const track: FocusTrack = label.startsWith("Brightening")
-          ? "brightening"
-          : "hydrating";
-        setAnswers({ ...answers, goalFocus: track });
-      } else {
-        setAnswers({ ...answers, [question.key]: label });
+      const value =
+        question.key === "goalFocus"
+          ? label.startsWith("Brightening")
+            ? "brightening"
+            : "hydrating"
+          : label;
+      const updated = { ...answers, [question.key]: value } as Answers;
+      setAnswers(updated);
+      setStep(step + 1);
+
+      if (step === QUESTIONS.length - 1) {
+        supabase
+          .from("quiz_responses")
+          .insert({
+            skin_type: updated.skinType,
+            goal_focus: updated.goalFocus,
+            concerns: updated.concerns,
+            sensitivity: updated.sensitivity,
+            budget: updated.budget,
+          })
+          .then(({ error }) => error && console.error(error.message));
       }
-      setStep((s) => s + 1);
       return;
     }
 
@@ -350,7 +364,11 @@ export function SkinQuiz() {
               {error}
             </p>
           )}
-          <button type="submit" disabled={saving} className={`rounded-lg bg-[#1C1C1C] px-4 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90 disabled:opacity-40`}>
+          <button
+            type="submit"
+            disabled={saving}
+            className={`rounded-lg bg-[#1C1C1C] px-4 py-2.5 text-sm font-medium text-[#FAF9F6] transition hover:opacity-90 disabled:opacity-40`}
+          >
             {saving ? "Saving..." : "Join the waitlist"}
           </button>
         </form>
