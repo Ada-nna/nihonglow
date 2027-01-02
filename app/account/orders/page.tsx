@@ -5,11 +5,10 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { formatNgn } from "@/data/products";
 
-const WHATSAPP_NUMBER = "2348104041508"; // Move to a shared config file when ready
+const WHATSAPP_NUMBER = "2348104041508";
 
 const STEPS = ["Payment", "Sourced", "Shipped", "Ready for delivery"];
 
-// How many steps are complete for each status
 const PROGRESS: Record<string, number> = {
   "Awaiting Payment Confirmation": 0,
   "Payment Confirmed": 1,
@@ -38,7 +37,6 @@ const whatsApp = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 export default function MyOrdersPage() {
-  // undefined = still checking, null = signed out
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [orders, setOrders] = useState<MyOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);

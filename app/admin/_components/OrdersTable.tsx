@@ -5,7 +5,7 @@ import { Check, CheckCircle2, ClipboardCopy, ExternalLink } from "lucide-react";
 import { formatNgn } from "@/data/products";
 import { cleanPhone, ORDER_STATUSES, type OrderRow } from "./types";
 
-// Accept either set of column names
+
 type AdminOrder = OrderRow & {
   whatsapp?: string | null;
   delivery_city?: string | null;

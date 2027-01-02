@@ -28,7 +28,6 @@ export function AccountMenu() {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
 
-  // Keep the menu in step with sign in and sign out
   useEffect(() => {
     const {
       data: { subscription },
